@@ -1,0 +1,131 @@
+<x-layouts::site title="Sommaire">
+    @php($isStaticExport = (bool) config('site.static_export'))
+
+    <div data-recipe-index>
+        <div class="border-b-2 border-ink">
+            <div class="label-mono mx-auto flex max-w-[1200px] flex-wrap justify-between gap-x-6 gap-y-2 px-4 py-3 text-sm sm:px-7">
+                <span>Édition maison · Tome 1</span>
+                <span>Trouvées · testées · gardées</span>
+            </div>
+        </div>
+
+        <header class="relative overflow-hidden border-b-2 border-ink">
+            <div aria-hidden="true" class="trame absolute -top-[90px] -right-[70px] hidden size-[440px] rounded-full mix-blend-multiply md:block"></div>
+            <div aria-hidden="true" class="absolute top-[150px] right-[190px] hidden size-[250px] rotate-[11deg] bg-riso opacity-92 mix-blend-multiply md:block"></div>
+            <div aria-hidden="true" class="absolute top-[270px] right-[70px] hidden size-[120px] rounded-full bg-jaune mix-blend-multiply md:block"></div>
+
+            <div class="relative mx-auto flex max-w-[1200px] flex-col gap-7 px-4 pt-16 pb-14 sm:px-7">
+                <h1 class="display-title m-0 text-[clamp(60px,9.5vw,136px)] leading-[0.86]">La Boîte<br>à Recettes</h1>
+                <p class="m-0 max-w-[560px] font-hand text-2xl leading-[1.7]">les recettes qu'on trouve, on les garde ici</p>
+                @unless ($isStaticExport)
+                    <div>
+                        <a href="{{ route('recipes.create') }}" class="btn-ink min-h-[58px] px-6.5">
+                            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 4v16M4 12h16"/></svg>
+                            Ajouter une recette
+                        </a>
+                    </div>
+                @endunless
+            </div>
+        </header>
+
+        <main class="mx-auto flex max-w-[1200px] flex-col gap-9 px-4 pt-11 pb-10 sm:px-7">
+            <div class="flex max-w-[720px] flex-col gap-2.5">
+                <label for="recherche" class="label-mono text-[15px]">Chercher une recette</label>
+                <div class="relative">
+                    <span class="pointer-events-none absolute top-1/2 left-5 flex -translate-y-1/2">
+                        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+                    </span>
+                    <input
+                        id="recherche"
+                        type="search"
+                        data-search-input
+                        placeholder="crêpes, gâteau, pâtes…"
+                        autocomplete="off"
+                        class="box-border h-[68px] w-full border-2 border-ink bg-white pr-5 pl-15 text-[22px] text-ink"
+                    >
+                </div>
+            </div>
+
+            <div class="flex flex-col">
+                <div role="group" aria-label="Catégories" class="flex flex-wrap items-end gap-1.5 border-b-2 border-ink pl-2">
+                    @foreach ($tabs as $tab)
+                        <button
+                            type="button"
+                            data-category-tab="{{ $tab['slug'] }}"
+                            aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
+                            class="tab inline-flex cursor-pointer items-center gap-2.5 border-2 border-ink font-extrabold transition-colors"
+                        >
+                            {{ $tab['label'] }}
+                            <span class="tab-count font-mono text-[15px] font-bold" data-tab-count>{{ $tab['count'] }}</span>
+                        </button>
+                    @endforeach
+                </div>
+
+                <section aria-labelledby="sommaire" class="flex flex-col">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 px-2 pt-7 pb-3.5">
+                        <h2 id="sommaire" class="m-0 font-display text-3xl font-extrabold font-stretch-115%">Sommaire</h2>
+                        <span class="font-mono text-[15px] font-bold tracking-[0.06em] uppercase" aria-live="polite" data-results-count>
+                            {{ $recipes->isEmpty() ? 'Aucune recette' : $recipes->count().' '.Str::plural('recette', $recipes->count()) }}
+                        </span>
+                    </div>
+
+                    <ol class="m-0 list-none border-t-2 border-ink p-0" data-results @if ($recipes->isEmpty()) hidden @endif>
+                        @foreach ($recipes as ['recipe' => $recipe, 'number' => $number, 'searchKey' => $searchKey])
+                            <li class="border-b-2 border-ink" data-recipe data-search="{{ $searchKey }}" data-category="{{ $recipe->category->slug }}">
+                                <a href="{{ route('recipes.show', $recipe) }}" class="group flex flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune">
+                                    <span aria-hidden="true" class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso">{{ $number }}</span>
+
+                                    <x-site.thumbnail :recipe="$recipe" />
+
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5">
+                                        <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                            <h3 class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112%">{{ $recipe->title }}</h3>
+                                            @if ($recipe->is_favorite)
+                                                <span class="sticker -rotate-4 bg-rose">Coup de cœur</span>
+                                            @endif
+                                        </span>
+                                        @if ($recipe->found_by)
+                                            <span class="font-hand text-[17px] leading-[1.9]">trouvée par {{ $recipe->found_by }}</span>
+                                        @endif
+                                    </span>
+
+                                    <span class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase">
+                                        <span class="border-2 border-ink bg-white px-2.5 py-0.5">{{ $recipe->category->name }}</span>
+                                        <span class="inline-flex items-center gap-3">
+                                            @if ($recipe->duration_label)
+                                                <span>{{ $recipe->duration_label }}</span>
+                                                <span aria-hidden="true">·</span>
+                                            @endif
+                                            <x-site.difficulty :difficulty="$recipe->difficulty" />
+                                        </span>
+                                    </span>
+
+                                    <svg class="transition-transform group-hover:translate-x-1.5" aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ol>
+
+                    <div class="flex flex-col items-start gap-4 border-2 border-dashed border-ink bg-white px-6 py-12" data-empty @if ($recipes->isNotEmpty()) hidden @endif>
+                        <p class="m-0 font-display text-3xl leading-[1.1] font-extrabold font-stretch-112%">Pas encore de recette comme ça.</p>
+                        @if ($isStaticExport)
+                            <p class="m-0 font-hand text-[19px] leading-[1.8]">essaie un autre mot !</p>
+                        @else
+                            <p class="m-0 font-hand text-[19px] leading-[1.8]">essaie un autre mot, ou ajoute-la à la boîte !</p>
+                            <a href="{{ route('recipes.create') }}" class="btn-ink min-h-14">Ajouter une recette</a>
+                        @endif
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="border-t-2 border-ink">
+            <div class="mx-auto flex max-w-[1200px] flex-wrap justify-between gap-x-8 gap-y-3 px-4 pt-6 pb-10 font-mono text-[15px] font-bold tracking-[0.04em] sm:px-7">
+                @if ($authors)
+                    <span>Fait à la maison par {{ $authors }}</span>
+                @endif
+                <span class="inline-flex items-center gap-2.5"><span aria-hidden="true" class="size-3.5 border-2 border-ink bg-rose"></span>Four, poêle, couteau : on appelle un adulte</span>
+            </div>
+        </footer>
+    </div>
+</x-layouts::site>

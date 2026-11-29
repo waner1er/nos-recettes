@@ -1,0 +1,131 @@
+/*
+ * Interactions du site public, sans dépendance ni appel serveur :
+ * elles fonctionnent à l'identique sur le site local et dans l'export statique.
+ */
+
+const normalize = (value) => value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/œ/gi, 'oe')
+    .replace(/æ/gi, 'ae')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const pluralizeRecipes = (count) => {
+    if (count === 0) {
+        return 'Aucune recette';
+    }
+
+    return count === 1 ? '1 recette' : `${count} recettes`;
+};
+
+/** Sommaire : recherche insensible aux accents + onglets de catégorie avec compteurs. */
+function setUpRecipeIndex(root) {
+    const searchInput = root.querySelector('[data-search-input]');
+    const tabs = [...root.querySelectorAll('[data-category-tab]')];
+    const items = [...root.querySelectorAll('[data-recipe]')];
+    const results = root.querySelector('[data-results]');
+    const empty = root.querySelector('[data-empty]');
+    const resultsCount = root.querySelector('[data-results-count]');
+
+    let category = '';
+
+    const render = () => {
+        const query = normalize(searchInput.value);
+        const matchingSearch = items.filter((item) => query === '' || item.dataset.search.includes(query));
+
+        tabs.forEach((tab) => {
+            const slug = tab.dataset.categoryTab;
+            const count = matchingSearch.filter((item) => slug === '' || item.dataset.category === slug).length;
+
+            tab.querySelector('[data-tab-count]').textContent = count;
+            tab.setAttribute('aria-pressed', slug === category ? 'true' : 'false');
+        });
+
+        let visibleCount = 0;
+
+        items.forEach((item) => {
+            const isVisible = matchingSearch.includes(item) && (category === '' || item.dataset.category === category);
+
+            item.hidden = ! isVisible;
+            visibleCount += isVisible ? 1 : 0;
+        });
+
+        results.hidden = visibleCount === 0;
+        empty.hidden = visibleCount > 0;
+        resultsCount.textContent = pluralizeRecipes(visibleCount);
+    };
+
+    searchInput.addEventListener('input', render);
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+        category = tab.dataset.categoryTab;
+        render();
+    }));
+}
+
+/** Fiche recette : portions recalculées, ingrédients cochés, étapes validées une par une. */
+function setUpRecipeCard(root) {
+    const baseServings = Number(root.dataset.baseServings);
+    const servingsLabel = root.querySelector('[data-servings]');
+    const lessButton = root.querySelector('[data-servings-less]');
+    const moreButton = root.querySelector('[data-servings-more]');
+    const quantities = [...root.querySelectorAll('[data-quantity]')];
+    const checks = [...root.querySelectorAll('[data-ingredient-check]')];
+    const readyCount = root.querySelector('[data-ready-count]');
+    const steps = [...root.querySelectorAll('[data-recipe-step]')];
+    const doneCount = root.querySelector('[data-done-count]');
+    const allDone = root.querySelector('[data-all-done]');
+
+    let servings = baseServings;
+
+    // Grammes arrondis à 5, œufs à l'unité, cl au centilitre (pas d'arrondi fourni par le serveur).
+    const renderQuantities = () => {
+        servingsLabel.textContent = servings;
+        lessButton.disabled = servings <= 1;
+        moreButton.disabled = servings >= 12;
+
+        quantities.forEach((element) => {
+            const step = Number(element.dataset.step);
+            const scaled = Number(element.dataset.quantity) * servings / baseServings;
+            const rounded = Math.max(step, Math.round(scaled / step) * step);
+            const number = rounded.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+
+            element.textContent = element.dataset.unit ? `${number} ${element.dataset.unit}` : number;
+        });
+    };
+
+    const renderProgress = () => {
+        readyCount.textContent = checks.filter((check) => check.checked).length;
+
+        const done = steps.filter((step) => step.classList.contains('is-done')).length;
+        doneCount.textContent = done;
+        allDone.hidden = steps.length === 0 || done < steps.length;
+    };
+
+    lessButton.addEventListener('click', () => {
+        servings = Math.max(1, servings - 1);
+        renderQuantities();
+    });
+
+    moreButton.addEventListener('click', () => {
+        servings = Math.min(12, servings + 1);
+        renderQuantities();
+    });
+
+    checks.forEach((check) => check.addEventListener('change', renderProgress));
+
+    steps.forEach((step) => step.querySelectorAll('[data-step-toggle]').forEach((button) => {
+        button.addEventListener('click', () => {
+            step.classList.toggle('is-done');
+            step.querySelector(step.classList.contains('is-done') ? '.step-undo-button' : '.step-todo-button').focus();
+            renderProgress();
+        });
+    }));
+
+    renderQuantities();
+    renderProgress();
+}
+
+document.querySelectorAll('[data-recipe-index]').forEach(setUpRecipeIndex);
+document.querySelectorAll('[data-recipe-card]').forEach(setUpRecipeCard);

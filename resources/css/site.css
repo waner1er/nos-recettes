@@ -1,0 +1,198 @@
+/* Site public « La Boîte à Recettes » — direction graphique « Imprimerie maison ». */
+@import 'tailwindcss';
+
+@source '../views';
+
+@font-face {
+    font-family: 'Anybody';
+    font-style: normal;
+    font-weight: 400 900;
+    font-stretch: 50% 150%;
+    font-display: swap;
+    src: url('../fonts/anybody-latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Atkinson Hyperlegible Next';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../fonts/atkinson-hyperlegible-next-latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Atkinson Hyperlegible Mono';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../fonts/atkinson-hyperlegible-mono-latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Playwrite FR Moderne';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/playwrite-fr-moderne.woff2') format('woff2');
+}
+
+@theme {
+    --color-paper: #F5F3EE;
+    --color-ink: #141414;
+    --color-ink-soft: #4D4A44;
+    --color-hint: #6A665E;
+    --color-riso: #0078BF;
+    --color-rose: #FF48B0;
+    --color-jaune: #FFE800;
+    --color-bristol: #B9D7EE;
+
+    --font-sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+    --font-display: 'Anybody', sans-serif;
+    --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+    --font-hand: 'Playwrite FR Moderne', cursive;
+}
+
+@layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    body {
+        @apply bg-paper font-sans text-[19px] leading-normal text-ink;
+    }
+
+    a,
+    a:hover {
+        color: var(--color-ink);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--color-hint);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    label:has(input[type='file']:focus-visible) {
+        outline: 3px solid var(--color-ink);
+        outline-offset: 3px;
+        box-shadow: 0 0 0 7px var(--color-jaune);
+    }
+}
+
+@layer components {
+    /* Étiquettes, quantités, compteurs. */
+    .label-mono {
+        @apply font-mono font-bold tracking-[0.08em] uppercase;
+    }
+
+    /* Bouton principal : encre, survol jaune. */
+    .btn-ink {
+        @apply inline-flex cursor-pointer items-center gap-3 border-2 border-ink bg-ink px-6 font-extrabold text-white no-underline transition-colors;
+
+        &:hover {
+            @apply bg-jaune text-ink;
+        }
+    }
+
+    /* Bouton secondaire : blanc, survol jaune. */
+    .btn-line {
+        @apply inline-flex cursor-pointer items-center gap-2.5 border-2 border-ink bg-white px-4.5 font-extrabold text-ink no-underline transition-colors;
+
+        &:hover {
+            @apply bg-jaune;
+        }
+    }
+
+    /* Bouton à bascule choisi (catégorie, difficulté). */
+    .btn-on {
+        @apply inline-flex cursor-pointer items-center gap-3 border-2 border-ink bg-ink px-5.5 font-extrabold text-jaune;
+    }
+
+    /* Étiquette autocollante légèrement de travers. */
+    .sticker {
+        @apply inline-block border-2 border-ink px-2.5 py-0.75 font-mono text-[13px] font-bold tracking-[0.06em] text-ink uppercase;
+    }
+
+    /* Trame de points (risographie) : couleur via --trame, pas via --trame-size. */
+    .trame {
+        background-image: radial-gradient(circle, var(--trame, var(--color-rose)) 46%, transparent 49%);
+        background-size: var(--trame-size, 11px) var(--trame-size, 11px);
+    }
+
+    /* Onglets de catégorie posés sur un filet ; l'onglet actif est plein (encre / jaune). */
+    .tab {
+        @apply min-h-[50px] border-b-0 bg-white px-5 text-ink;
+
+        &:hover {
+            @apply bg-jaune;
+        }
+
+        & .tab-count {
+            @apply text-ink-soft;
+        }
+
+        &[aria-pressed='true'] {
+            @apply -mb-0.5 min-h-[58px] border-b-2 bg-ink px-5.5 text-jaune;
+
+            & .tab-count {
+                @apply text-jaune;
+            }
+        }
+    }
+
+    /* Ingrédient coché : barré, texte secondaire. */
+    .ingredient:has(input:checked) .ingredient-name {
+        @apply text-ink-soft line-through;
+    }
+
+    /* Étape : numéro ou coche, surlignage jaune quand elle est faite. */
+    .step .step-check,
+    .step .step-undo-button,
+    .step .step-done-label {
+        display: none;
+    }
+
+    .step.is-done {
+        & .step-number,
+        & .step-todo-button {
+            display: none;
+        }
+
+        & .step-check {
+            display: flex;
+        }
+
+        & .step-undo-button,
+        & .step-done-label {
+            display: inline-flex;
+        }
+
+        & .step-text {
+            background: linear-gradient(transparent 55%, var(--color-jaune) 55%);
+        }
+    }
+
+    /* Fiche bristol : papier ligné bleu tous les 40 px, marge rose à 64 px (formulaires). */
+    .fiche-bristol {
+        @apply relative border-2 border-ink bg-white;
+        background-image: repeating-linear-gradient(180deg, transparent 0, transparent 39px, var(--color-bristol) 39px, var(--color-bristol) 40px);
+
+        @media (width >= 40rem) {
+            background-image:
+                linear-gradient(90deg, transparent 63px, var(--color-rose) 63px, var(--color-rose) 65px, transparent 65px),
+                repeating-linear-gradient(180deg, transparent 0, transparent 39px, var(--color-bristol) 39px, var(--color-bristol) 40px);
+        }
+    }
+
+    /* Champ de saisie : blanc, filet d'encre, angles droits. */
+    .field-input {
+        @apply box-border h-[58px] w-full border-2 border-ink bg-white px-4 text-xl text-ink;
+    }
+
+    .display-title {
+        @apply font-display font-black font-stretch-125% tracking-[-0.02em];
+    }
+}

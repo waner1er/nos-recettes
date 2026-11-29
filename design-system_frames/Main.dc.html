@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La Boîte à Recettes – Sommaire</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&amp;family=Atkinson+Hyperlegible+Next:wght@400;700;800&amp;family=Atkinson+Hyperlegible+Mono:wght@400;700&amp;family=Playwrite+FR+Moderne:wght@300;400&amp;display=swap">
+<style>
+body{margin:0;background:#F5F3EE}
+a{color:#141414}a:hover{color:#141414}
+.row{transition:background-color .12s ease}
+.row:hover{background:#FFE800}
+.row:hover .arrow{transform:translateX(6px)}
+.arrow{transition:transform .12s ease}
+.btn-ink:hover{background:#FFE800;color:#141414}
+.tab:hover{background:#FFE800}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #141414;outline-offset:3px;box-shadow:0 0 0 7px #FFE800}
+input::placeholder{color:#6A665E}
+@media (max-width: 820px){.decor{display:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F3EE; color: #141414; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-size: 19px; line-height: 1.5">
+
+  <div style="border-bottom: 2px solid #141414">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">
+      <span>Édition maison · Tome 1</span>
+      <span>Trouvées · testées · gardées</span>
+    </div>
+  </div>
+
+  <header style="position: relative; overflow: hidden; border-bottom: 2px solid #141414">
+    <div class="decor" aria-hidden="true" style="position: absolute; right: -70px; top: -90px; width: 440px; height: 440px; border-radius: 50%; background-image: radial-gradient(circle, #FF48B0 46%, transparent 49%); background-size: 11px 11px; mix-blend-mode: multiply"></div>
+    <div class="decor" aria-hidden="true" style="position: absolute; right: 190px; top: 150px; width: 250px; height: 250px; background: {{accent}}; transform: rotate(11deg); mix-blend-mode: multiply; opacity: 0.92"></div>
+    <div class="decor" aria-hidden="true" style="position: absolute; right: 70px; top: 270px; width: 120px; height: 120px; border-radius: 50%; background: #FFE800; mix-blend-mode: multiply"></div>
+
+    <div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 64px 28px 56px; display: flex; flex-direction: column; gap: 28px">
+      <h1 style="margin: 0; font-family: 'Anybody', sans-serif; font-weight: 900; font-stretch: 125%; font-size: clamp(60px, 9.5vw, 136px); line-height: 0.86; letter-spacing: -0.02em; max-width: 760px">La Boîte<br>à Recettes</h1>
+      <p style="margin: 0; font-family: 'Playwrite FR Moderne', cursive; font-size: 24px; line-height: 1.7; max-width: 560px">les recettes qu'on trouve, on les garde ici</p>
+      <div>
+        <a href="Ajouter.dc.html" class="btn-ink" style="display: inline-flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 26px; background: #141414; color: #FFFFFF; border: 2px solid #141414; text-decoration: none; font-weight: 800; font-size: 19px">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 4v16M4 12h16"/></svg>
+          Ajouter une recette
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 44px 28px 40px; display: flex; flex-direction: column; gap: 36px">
+
+    <div style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
+      <label for="recherche" style="font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">Chercher une recette</label>
+      <div style="position: relative">
+        <span style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%); display: flex">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="square"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        </span>
+        <input id="recherche" type="search" value="{{query}}" onChange="{{onSearch}}" placeholder="crêpes, gâteau, pâtes…" autocomplete="off" style="width: 100%; box-sizing: border-box; height: 68px; padding: 0 20px 0 60px; font-family: inherit; font-size: 22px; color: #141414; background: #FFFFFF; border: 2px solid #141414; border-radius: 0">
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0">
+      <div role="group" aria-label="Catégories" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; padding-left: 8px; border-bottom: 2px solid #141414">
+        <sc-for list="{{chips}}" as="chip" hint-placeholder-count="5">
+          <sc-if value="{{chip.on}}" hint-placeholder-val="{{false}}">
+            <button type="button" aria-pressed="true" onClick="{{chip.pick}}" style="display: inline-flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 22px; margin-bottom: -2px; border: 2px solid #141414; border-bottom: 2px solid #141414; background: #141414; color: #FFE800; font-family: inherit; font-size: 19px; font-weight: 800; cursor: pointer; border-radius: 0">
+              {{chip.label}}
+              <span style="font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 15px; font-weight: 700">{{chip.count}}</span>
+            </button>
+          </sc-if>
+          <sc-if value="{{chip.off}}" hint-placeholder-val="{{true}}">
+            <button type="button" aria-pressed="false" onClick="{{chip.pick}}" class="tab" style="display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 20px; border: 2px solid #141414; border-bottom: none; background: #FFFFFF; color: #141414; font-family: inherit; font-size: 19px; font-weight: 800; cursor: pointer; border-radius: 0">
+              {{chip.label}}
+              <span style="font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 15px; font-weight: 700; color: #4D4A44">{{chip.count}}</span>
+            </button>
+          </sc-if>
+        </sc-for>
+      </div>
+
+      <section aria-labelledby="sommaire" style="display: flex; flex-direction: column">
+        <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding: 28px 8px 14px">
+          <h2 id="sommaire" style="margin: 0; font-family: 'Anybody', sans-serif; font-weight: 800; font-stretch: 115%; font-size: 30px">Sommaire</h2>
+          <span style="font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase">{{countLabel}}</span>
+        </div>
+
+        <sc-if value="{{hasResults}}" hint-placeholder-val="{{true}}">
+          <ol style="list-style: none; margin: 0; padding: 0; border-top: 2px solid #141414">
+            <sc-for list="{{recipes}}" as="r" hint-placeholder-count="8">
+              <li style="border-bottom: 2px solid #141414">
+                <a href="Recette.dc.html" class="row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding: 20px 8px; text-decoration: none; color: #141414">
+                  <span aria-hidden="true" style="width: 88px; font-family: 'Anybody', sans-serif; font-weight: 900; font-stretch: 120%; font-size: 46px; line-height: 1; color: {{accent}}">{{r.num}}</span>
+
+                  <span aria-hidden="true" style="position: relative; flex-shrink: 0; width: 112px; height: 112px; overflow: hidden; background: #FFFFFF; border: 2px solid #141414">
+                    <span style="position: absolute; left: {{r.ax}}px; top: {{r.ay}}px; width: 78px; height: 78px; border-radius: 50%; background-image: radial-gradient(circle, {{r.a}} 46%, transparent 49%); background-size: 7px 7px"></span>
+                    <span style="position: absolute; left: {{r.sx}}px; top: {{r.sy}}px; width: 58px; height: 58px; background: {{r.b}}; transform: rotate({{r.rot}}deg); mix-blend-mode: multiply"></span>
+                    <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center">
+                      <sc-if value="{{r.isStack}}" hint-placeholder-val="{{false}}">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="8" rx="8" ry="2.5"/><path d="M4 8v2.5c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5V8"/><path d="M4 13v2.5c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5V13"/></svg>
+                      </sc-if>
+                      <sc-if value="{{r.isCake}}" hint-placeholder-val="{{false}}">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 15c2 1.5 4 1.5 5.3 0s4-1.5 5.4 0 4 1.5 5.3 0"/><path d="M12 11V8"/><path d="M12 5.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z"/></svg>
+                      </sc-if>
+                      <sc-if value="{{r.isBowl}}" hint-placeholder-val="{{false}}">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7.5c0-1.5 1-2 1-3.5M12 7.5c0-1.5 1-2 1-3.5M16 7.5c0-1.5 1-2 1-3.5"/></svg>
+                      </sc-if>
+                      <sc-if value="{{r.isCookie}}" hint-placeholder-val="{{false}}">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="10" cy="15" r="1"/><circle cx="15.5" cy="15" r="1"/></svg>
+                      </sc-if>
+                      <sc-if value="{{r.isCup}}" hint-placeholder-val="{{false}}">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.5 11a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7z"/><path d="M5.5 12h13"/><path d="M9 8c0-2 1.3-3.5 3-3.5S15 6 15 8"/></svg>
+                      </sc-if>
+                    </span>
+                  </span>
+
+                  <span style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+                    <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px">
+                      <h3 style="margin: 0; font-family: 'Anybody', sans-serif; font-weight: 800; font-stretch: 112%; font-size: 32px; line-height: 1.05">{{r.title}}</h3>
+                      <sc-if value="{{r.fav}}" hint-placeholder-val="{{false}}">
+                        <span style="display: inline-block; padding: 3px 10px; background: #FF48B0; color: #141414; border: 2px solid #141414; transform: rotate(-4deg); font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase">Coup de cœur</span>
+                      </sc-if>
+                    </span>
+                    <span style="font-family: 'Playwrite FR Moderne', cursive; font-size: 17px; line-height: 1.9">trouvée par {{r.by}}</span>
+                  </span>
+
+                  <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 190px; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase">
+                    <span style="padding: 2px 10px; border: 2px solid #141414; background: #FFFFFF">{{r.cat}}</span>
+                    <span style="display: inline-flex; align-items: center; gap: 12px">
+                      <span>{{r.time}}</span>
+                      <span aria-hidden="true">·</span>
+                      <span style="display: inline-flex; align-items: center; gap: 6px">
+                        <span aria-hidden="true" style="display: inline-flex; gap: 3px">
+                          <sc-for list="{{r.dots}}" as="d" hint-placeholder-count="3">
+                            <sc-if value="{{d.on}}" hint-placeholder-val="{{true}}"><span style="width: 11px; height: 11px; background: #141414"></span></sc-if>
+                            <sc-if value="{{d.off}}" hint-placeholder-val="{{false}}"><span style="width: 11px; height: 11px; box-sizing: border-box; border: 2px solid #141414"></span></sc-if>
+                          </sc-for>
+                        </span>
+                        {{r.levelLabel}}
+                      </span>
+                    </span>
+                  </span>
+
+                  <svg class="arrow" aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="square"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+                </a>
+              </li>
+            </sc-for>
+          </ol>
+        </sc-if>
+
+        <sc-if value="{{noResults}}" hint-placeholder-val="{{false}}">
+          <div style="padding: 48px 24px; border: 2px dashed #141414; background: #FFFFFF; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+            <p style="margin: 0; font-family: 'Anybody', sans-serif; font-weight: 800; font-stretch: 112%; font-size: 30px; line-height: 1.1">Pas encore de recette comme ça.</p>
+            <p style="margin: 0; font-family: 'Playwrite FR Moderne', cursive; font-size: 19px; line-height: 1.8">essaie un autre mot, ou ajoute-la à la boîte !</p>
+            <a href="Ajouter.dc.html" class="btn-ink" style="display: inline-flex; align-items: center; min-height: 56px; padding: 0 24px; background: #141414; color: #FFFFFF; border: 2px solid #141414; text-decoration: none; font-weight: 800">Ajouter une recette</a>
+          </div>
+        </sc-if>
+      </section>
+    </div>
+  </main>
+
+  <footer style="border-top: 2px solid #141414">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 24px 28px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.04em">
+      <span>Fait à la maison par [Prénom 1], [Prénom 2] et Papa</span>
+      <span style="display: inline-flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 14px; height: 14px; background: #FF48B0; border: 2px solid #141414"></span>Four, poêle, couteau : on appelle un adulte</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0078BF","options":["#0078BF","#00838A","#765BA7"]},"$preview":{"width":1280,"height":1960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: '', cat: 'Tout' };
+  }
+  renderVals() {
+    const P = '#FF48B0', B = '#0078BF', Y = '#FFE800';
+    const RECIPES = [
+      { title: 'Les crêpes', cat: 'Goûters', time: '30 min', level: 1, by: '[Prénom 1]', icon: 'stack', a: P, b: Y, ax: -8, ay: -10, sx: 52, sy: 48, rot: 14, fav: true },
+      { title: 'Gâteau au yaourt', cat: 'Desserts', time: '45 min', level: 1, by: '[Prénom 2]', icon: 'cake', a: B, b: P, ax: 40, ay: -14, sx: -6, sy: 56, rot: -9, fav: false },
+      { title: 'Pâtes au pesto', cat: 'Plats', time: '15 min', level: 1, by: 'Papa', icon: 'bowl', a: B, b: Y, ax: -12, ay: 40, sx: 50, sy: -8, rot: 20, fav: false },
+      { title: 'Croque-monsieur', cat: 'Plats', time: '20 min', level: 1, by: '[Prénom 1]', icon: 'bowl', a: P, b: B, ax: 44, ay: 38, sx: -4, sy: -6, rot: 8, fav: false },
+      { title: 'Cookies aux pépites', cat: 'Goûters', time: '30 min', level: 2, by: '[Prénom 2]', icon: 'cookie', a: P, b: Y, ax: 30, ay: -18, sx: -2, sy: 54, rot: -16, fav: true },
+      { title: 'Pancakes moelleux', cat: 'Petit-déj', time: '25 min', level: 1, by: 'Papa', icon: 'stack', a: B, b: P, ax: -14, ay: -12, sx: 54, sy: 50, rot: 6, fav: false },
+      { title: 'Quiche lorraine', cat: 'Plats', time: '1 h', level: 2, by: '[Prénom 1]', icon: 'bowl', a: Y, b: B, ax: 36, ay: 40, sx: 0, sy: -10, rot: -12, fav: false },
+      { title: 'Mousse au chocolat', cat: 'Desserts', time: '20 min', level: 3, by: '[Prénom 2]', icon: 'cup', a: P, b: B, ax: -10, ay: 42, sx: 52, sy: -4, rot: 18, fav: false }
+    ];
+    const LEVELS = { 1: 'Facile', 2: 'Moyen', 3: 'Défi' };
+    const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const q = norm(this.state.q.trim());
+    const cat = this.state.cat;
+    const matchesQuery = (r) => !q || norm(r.title).includes(q);
+    const recipes = RECIPES
+      .map((r, i) => ({ ...r, num: String(i + 1).padStart(2, '0') }))
+      .filter((r) => (cat === 'Tout' || r.cat === cat) && matchesQuery(r))
+      .map((r) => ({
+        ...r,
+        isStack: r.icon === 'stack', isCake: r.icon === 'cake', isBowl: r.icon === 'bowl',
+        isCookie: r.icon === 'cookie', isCup: r.icon === 'cup',
+        levelLabel: LEVELS[r.level],
+        dots: [1, 2, 3].map((n) => ({ on: n <= r.level, off: n > r.level }))
+      }));
+    const chips = ['Tout', 'Petit-déj', 'Plats', 'Desserts', 'Goûters'].map((label) => ({
+      label,
+      on: label === cat,
+      off: label !== cat,
+      count: RECIPES.filter((r) => (label === 'Tout' || r.cat === label) && matchesQuery(r)).length,
+      pick: () => this.setState({ cat: label })
+    }));
+    const n = recipes.length;
+    return {
+      accent: this.props.accent ?? '#0078BF',
+      query: this.state.q,
+      onSearch: (e) => this.setState({ q: e.target.value }),
+      chips,
+      recipes,
+      hasResults: n > 0,
+      noResults: n === 0,
+      countLabel: n === 0 ? 'Aucune recette' : (n === 1 ? '1 recette' : n + ' recettes')
+    };
+  }
+}
+</script>
+</body>
+</html>

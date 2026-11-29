@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T12:00:00+01:00",
+  "title": "Design System: La Boîte à Recettes",
+  "extensions": {
+    "colorMeta": {
+      "bleu-riso": { "role": "primary", "displayName": "Bleu Riso", "canonical": "#0078BF", "tonalRamp": ["oklch(22% 0.06 245)", "oklch(32% 0.1 245)", "oklch(42% 0.13 245)", "oklch(54% 0.15 245)", "oklch(64% 0.12 245)", "oklch(74% 0.09 245)", "oklch(85% 0.05 245)", "oklch(95% 0.02 245)"] },
+      "rose-fluo": { "role": "secondary", "displayName": "Rose Fluo", "canonical": "#FF48B0", "tonalRamp": ["oklch(25% 0.08 355)", "oklch(36% 0.13 355)", "oklch(48% 0.18 355)", "oklch(60% 0.22 355)", "oklch(68% 0.24 355)", "oklch(78% 0.15 355)", "oklch(87% 0.08 355)", "oklch(95% 0.03 355)"] },
+      "jaune-imprimerie": { "role": "tertiary", "displayName": "Jaune Imprimerie", "canonical": "#FFE800", "tonalRamp": ["oklch(25% 0.05 100)", "oklch(36% 0.08 100)", "oklch(50% 0.11 100)", "oklch(65% 0.15 100)", "oklch(80% 0.17 100)", "oklch(91% 0.19 102)", "oklch(95% 0.1 102)", "oklch(98% 0.04 102)"] },
+      "lignes-bristol": { "role": "neutral", "displayName": "Lignes bristol", "canonical": "#B9D7EE", "tonalRamp": ["oklch(25% 0.03 240)", "oklch(38% 0.04 240)", "oklch(52% 0.05 240)", "oklch(66% 0.05 240)", "oklch(78% 0.05 240)", "oklch(86% 0.04 240)", "oklch(92% 0.025 240)", "oklch(97% 0.01 240)"] },
+      "papier": { "role": "neutral", "displayName": "Papier", "canonical": "#F5F3EE", "tonalRamp": ["oklch(20% 0.005 85)", "oklch(32% 0.006 85)", "oklch(45% 0.007 85)", "oklch(58% 0.008 85)", "oklch(72% 0.008 85)", "oklch(84% 0.008 85)", "oklch(92% 0.007 85)", "oklch(96.5% 0.006 85)"] },
+      "blanc": { "role": "neutral", "displayName": "Blanc", "canonical": "#FFFFFF", "tonalRamp": ["oklch(20% 0 0)", "oklch(32% 0 0)", "oklch(45% 0 0)", "oklch(58% 0 0)", "oklch(72% 0 0)", "oklch(84% 0 0)", "oklch(93% 0 0)", "oklch(100% 0 0)"] },
+      "encre": { "role": "neutral", "displayName": "Encre", "canonical": "#141414", "tonalRamp": ["oklch(18% 0 0)", "oklch(28% 0 0)", "oklch(40% 0 0)", "oklch(52% 0 0)", "oklch(64% 0 0)", "oklch(76% 0 0)", "oklch(88% 0 0)", "oklch(96% 0 0)"] },
+      "encre-douce": { "role": "neutral", "displayName": "Encre douce", "canonical": "#4D4A44", "tonalRamp": ["oklch(20% 0.008 80)", "oklch(30% 0.009 80)", "oklch(41% 0.01 80)", "oklch(52% 0.01 80)", "oklch(64% 0.009 80)", "oklch(76% 0.008 80)", "oklch(88% 0.006 80)", "oklch(96% 0.004 80)"] },
+      "indice": { "role": "neutral", "displayName": "Indice", "canonical": "#6A665E", "tonalRamp": ["oklch(22% 0.008 80)", "oklch(33% 0.009 80)", "oklch(44% 0.01 80)", "oklch(53% 0.011 80)", "oklch(65% 0.01 80)", "oklch(77% 0.008 80)", "oklch(88% 0.006 80)", "oklch(96% 0.004 80)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Site title and recipe titles; width 125 %." },
+      "number": { "displayName": "Number", "purpose": "Card and step numbers in Bleu Riso." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles and recipe names in the summary." },
+      "body": { "displayName": "Body", "purpose": "Default reading text." },
+      "body-step": { "displayName": "Step text", "purpose": "Recipe steps, read at arm's length." },
+      "label": { "displayName": "Label", "purpose": "Mono captions, categories, counters, quantities." },
+      "handwritten": { "displayName": "Handwritten", "purpose": "The family's voice: tagline, 'trouvée par…', notes." }
+    },
+    "shadows": [
+      { "name": "focus-halo", "value": "0 0 0 7px #FFE800", "purpose": "Keyboard focus only, combined with outline: 3px solid #141414; outline-offset: 3px. Not elevation." }
+    ],
+    "motion": [
+      { "name": "state-change", "value": "120ms ease", "purpose": "Colour fill on hover and the summary row arrow sliding 6px right." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action: 'Ajouter une recette', 'Ranger dans la boîte'.",
+      "html": "<button class=\"ds-btn-primary\"><svg aria-hidden=\"true\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"square\"><path d=\"M12 4v16M4 12h16\"/></svg>Ajouter une recette</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 26px; background: #141414; color: #FFFFFF; border: 2px solid #141414; border-radius: 0; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-size: 19px; font-weight: 800; cursor: pointer; transition: background-color 120ms ease, color 120ms ease; } .ds-btn-primary:hover { background: #FFE800; color: #141414; } .ds-btn-primary:focus-visible { outline: 3px solid #141414; outline-offset: 3px; box-shadow: 0 0 0 7px #FFE800; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary action on white: 'Retour au sommaire', 'C'est fait !'.",
+      "html": "<button class=\"ds-btn-line\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"square\"><path d=\"m5 12 5 5 9-10\"/></svg>C'est fait !</button>",
+      "css": ".ds-btn-line { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 18px; background: #FFFFFF; color: #141414; border: 2px solid #141414; border-radius: 0; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-size: 18px; font-weight: 800; cursor: pointer; transition: background-color 120ms ease; } .ds-btn-line:hover { background: #FFE800; } .ds-btn-line:focus-visible { outline: 3px solid #141414; outline-offset: 3px; box-shadow: 0 0 0 7px #FFE800; }"
+    },
+    {
+      "name": "Selected Toggle",
+      "kind": "button",
+      "refersTo": "button-toggle-on",
+      "description": "Chosen category or difficulty in the form, aria-pressed='true'.",
+      "html": "<button class=\"ds-toggle-on\" aria-pressed=\"true\"><span aria-hidden=\"true\" class=\"ds-dots\"><span class=\"on\"></span><span></span><span></span></span>Facile</button>",
+      "css": ".ds-toggle-on { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 22px; background: #141414; color: #FFE800; border: 2px solid #141414; border-radius: 0; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-size: 19px; font-weight: 800; cursor: pointer; } .ds-toggle-on .ds-dots { display: inline-flex; gap: 3px; } .ds-toggle-on .ds-dots span { width: 12px; height: 12px; box-sizing: border-box; border: 2px solid #FFE800; } .ds-toggle-on .ds-dots span.on { background: #FFE800; } .ds-toggle-on:focus-visible { outline: 3px solid #141414; outline-offset: 3px; box-shadow: 0 0 0 7px #FFE800; }"
+    },
+    {
+      "name": "Category Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Summary filter tabs on a 2px rule; the active tab is ink with yellow text.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" aria-pressed=\"true\">Tout <span>8</span></button><button class=\"ds-tab\" aria-pressed=\"false\">Desserts <span>2</span></button><button class=\"ds-tab\" aria-pressed=\"false\">Goûters <span>2</span></button></div>",
+      "css": ".ds-tabs { display: flex; align-items: flex-end; gap: 6px; padding-left: 8px; border-bottom: 2px solid #141414; } .ds-tab { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 20px; background: #FFFFFF; color: #141414; border: 2px solid #141414; border-bottom: none; border-radius: 0; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-size: 19px; font-weight: 800; cursor: pointer; transition: background-color 120ms ease; } .ds-tab span { font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 15px; font-weight: 700; color: #4D4A44; } .ds-tab:hover { background: #FFE800; } .ds-tab[aria-pressed='true'] { min-height: 58px; margin-bottom: -2px; padding: 0 22px; background: #141414; color: #FFE800; border-bottom: 2px solid #141414; } .ds-tab[aria-pressed='true'] span { color: #FFE800; } .ds-tab:focus-visible { outline: 3px solid #141414; outline-offset: 3px; box-shadow: 0 0 0 7px #FFE800; }"
+    },
+    {
+      "name": "Sticker",
+      "kind": "chip",
+      "refersTo": "sticker",
+      "description": "Crooked label stuck on: 'Coup de cœur'.",
+      "html": "<span class=\"ds-sticker\">Coup de cœur</span>",
+      "css": ".ds-sticker { display: inline-block; padding: 3px 10px; background: #FF48B0; color: #141414; border: 2px solid #141414; transform: rotate(-4deg); font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Square white field with an ink border and the yellow focus halo.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Chercher une recette</span><input class=\"ds-input\" type=\"search\" placeholder=\"crêpes, gâteau, pâtes…\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 10px; max-width: 480px; } .ds-field-label { font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #141414; } .ds-input { height: 58px; padding: 0 16px; background: #FFFFFF; color: #141414; border: 2px solid #141414; border-radius: 0; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-size: 20px; } .ds-input::placeholder { color: #6A665E; } .ds-input:focus-visible { outline: 3px solid #141414; outline-offset: 3px; box-shadow: 0 0 0 7px #FFE800; }"
+    },
+    {
+      "name": "Tip Card",
+      "kind": "card",
+      "refersTo": "tip-card",
+      "description": "'L'astuce des petits chefs': yellow card tilted, with tape across the top.",
+      "html": "<aside class=\"ds-tip\"><span class=\"ds-tape\" aria-hidden=\"true\"></span><strong>L'astuce des petits chefs</strong><span>La première crêpe est souvent ratée : c'est elle qui graisse la poêle !</span></aside>",
+      "css": ".ds-tip { position: relative; max-width: 340px; padding: 30px 24px 22px; background: #FFE800; color: #141414; border: 2px solid #141414; transform: rotate(-1.5deg); font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-size: 19px; } .ds-tip strong { display: block; margin-bottom: 6px; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; } .ds-tape { position: absolute; top: -14px; left: 50%; width: 110px; height: 26px; margin-left: -55px; background: rgba(255,255,255,0.72); border: 1px solid rgba(20,20,20,0.25); transform: rotate(3deg); }"
+    },
+    {
+      "name": "Collage Thumbnail",
+      "kind": "custom",
+      "refersTo": "thumbnail",
+      "description": "Signature recipe vignette: halftone disc + rotated ink square in multiply + line icon.",
+      "html": "<span class=\"ds-thumb\" aria-hidden=\"true\"><span class=\"ds-thumb-dots\"></span><span class=\"ds-thumb-square\"></span><svg class=\"ds-thumb-icon\" width=\"60\" height=\"60\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#141414\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"12\" cy=\"8\" rx=\"8\" ry=\"2.5\"/><path d=\"M4 8v2.5c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5V8\"/><path d=\"M4 13v2.5c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5V13\"/></svg></span>",
+      "css": ".ds-thumb { position: relative; display: block; width: 112px; height: 112px; overflow: hidden; background: #FFFFFF; border: 2px solid #141414; } .ds-thumb-dots { position: absolute; left: -8px; top: -10px; width: 78px; height: 78px; border-radius: 50%; background-image: radial-gradient(circle, #FF48B0 46%, transparent 49%); background-size: 7px 7px; } .ds-thumb-square { position: absolute; left: 52px; top: 48px; width: 58px; height: 58px; background: #FFE800; transform: rotate(14deg); mix-blend-mode: multiply; } .ds-thumb-icon { position: absolute; inset: 0; margin: auto; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le Carnet de cuisine tamponné",
+    "overview": "The site is a kitchen notebook that the family fills in and stamps as they go. Every recipe is a numbered card filed in a box; every action leaves a mark: a tick in an ink square, a yellow highlighter stroke over a finished step, a \"Rangée !\" stamp slapped on at an angle once a recipe is filed. The printing method is home risograph: flat inks that overprint each other (`mix-blend-mode: multiply`), halftone dot screens, black 2 px rules, and labels stuck on slightly crooked.\n\nDensity is generous because the reader is 9 to 12 and the device sits on a kitchen counter: text from 19 px, targets from 48 px, one idea per row. Expression lives in the display type, the ink overprints and the crooked stickers; the reading and doing parts (ingredients, steps, forms) stay plain, square and calm so a child never loses their place.\n\nConfirmed rejections, from the approved hand-off: no rounded corners, no soft shadows, no decorative gradients.",
+    "keyCharacteristics": [
+      "Square corners everywhere, framed by 2 px ink rules.",
+      "Three flat risograph inks on warm paper, overprinting in multiply.",
+      "Ultra-wide heavy display type against hyperlegible body text.",
+      "Handwritten notes for the family's voice (\"trouvée par…\").",
+      "Crooked stickers and stamps (rotated −2° to −6°) as the only tilted elements.",
+      "State is shown by ink, not by depth: filled square, highlighter, strike-through."
+    ],
+    "rules": [
+      { "name": "The Big Blue Rule", "body": "Bleu Riso is reserved for numbers at 24 px bold or larger. Anything smaller is ink.", "section": "colors" },
+      { "name": "The Ink-On-Colour Rule", "body": "Text sitting on rose or yellow is always Encre; text on Encre is white or Jaune Imprimerie. Never white on rose or yellow.", "section": "colors" },
+      { "name": "The Overprint Rule", "body": "Decorative ink shapes (disc, square, dot screen) overlap in `multiply`, like a second pass through the printer; they are `aria-hidden` and hidden below 768 px.", "section": "colors" },
+      { "name": "The Three Voices Rule", "body": "Anybody announces, Atkinson instructs, Playwrite speaks for the family. Never set instructions in Playwrite or Anybody.", "section": "typography" },
+      { "name": "The Wide Line-Height Rule", "body": "Playwrite always gets line-height 1.7 or more; its loops collide otherwise.", "section": "typography" },
+      { "name": "The Printed-Not-Lit Rule", "body": "If something needs to stand out, give it ink, a rule, a tilt or a sticker; never a shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do frame structure with 2 px Encre rules and keep every corner square (0 px).",
+      "Do use Jaune Imprimerie as the universal hover and highlight colour, and the 3 px ink outline plus 7 px yellow halo for keyboard focus.",
+      "Do keep Bleu Riso for numbers at 24 px bold or larger.",
+      "Do pair every difficulty meter, icon button and sticker with words (or an `aria-label`).",
+      "Do keep touch targets at 48 px or more and body text at 19 px or more.",
+      "Do mark decoration `aria-hidden` and hide it below 768 px."
+    ],
+    "donts": [
+      "Don't round corners.",
+      "Don't add soft shadows; the focus halo is the only shadow.",
+      "Don't use decorative gradients; the only gradients allowed are functional: the halftone dot screen, the highlighter band and the bristol ruling.",
+      "Don't put small text in Bleu Riso, or white text on Rose Fluo or Jaune Imprimerie.",
+      "Don't tilt anything that is read or clicked as content (fields, step text, ingredient rows); tilts belong to stuck-on objects."
+    ]
+  }
+}

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La Boîte à Recettes – Ajouter une recette</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&amp;family=Atkinson+Hyperlegible+Next:wght@400;700;800&amp;family=Atkinson+Hyperlegible+Mono:wght@400;700&amp;family=Playwrite+FR+Moderne:wght@300;400&amp;display=swap">
+<style>
+body{margin:0;background:#F5F3EE}
+a{color:#141414}a:hover{color:#141414}
+.btn-line:hover{background:#FFE800}
+.btn-ink:hover{background:#FFE800;color:#141414}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid #141414;outline-offset:3px;box-shadow:0 0 0 7px #FFE800}
+input::placeholder,textarea::placeholder{color:#6A665E}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F3EE; color: #141414; font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-size: 19px; line-height: 1.5">
+
+  <div style="border-bottom: 2px solid #141414">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 10px 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px">
+      <a href="Main.dc.html" style="font-family: 'Anybody', sans-serif; font-weight: 900; font-stretch: 125%; font-size: 22px; text-decoration: none">La Boîte à Recettes</a>
+      <a href="Main.dc.html" class="btn-line" style="display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 18px; border: 2px solid #141414; background: #FFFFFF; text-decoration: none; font-weight: 800">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>
+        Retour au sommaire
+      </a>
+    </div>
+  </div>
+
+  <main style="max-width: 880px; margin: 0 auto; padding: 48px 28px 72px; display: flex; flex-direction: column; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <h1 style="margin: 0; font-family: 'Anybody', sans-serif; font-weight: 900; font-stretch: 125%; font-size: clamp(48px, 7vw, 88px); line-height: 0.9; letter-spacing: -0.02em">Nouvelle recette</h1>
+      <p style="margin: 0; font-family: 'Playwrite FR Moderne', cursive; font-size: 20px; line-height: 1.9">tu as trouvé une super recette ? remplis la fiche !</p>
+    </div>
+
+    <sc-if value="{{saved}}" hint-placeholder-val="{{false}}">
+      <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 22px 24px; background: #FFFFFF; border: 2px solid #141414">
+        <span style="display: inline-block; padding: 10px 20px; border: 4px solid #141414; background: #FF48B0; transform: rotate(-5deg); font-family: 'Anybody', sans-serif; font-weight: 900; font-stretch: 125%; font-size: 34px; line-height: 1; text-transform: uppercase">Rangée !</span>
+        <span style="flex: 1 1 240px; font-size: 20px; font-weight: 700">La recette est dans la boîte. Bravo les chefs.</span>
+        <a href="Main.dc.html" class="btn-ink" style="display: inline-flex; align-items: center; min-height: 54px; padding: 0 22px; background: #141414; color: #FFFFFF; border: 2px solid #141414; text-decoration: none; font-weight: 800">Voir le sommaire</a>
+      </div>
+    </sc-if>
+
+    <form style="position: relative; background-color: #FFFFFF; background-image: linear-gradient(90deg, transparent 63px, #FF48B0 63px, #FF48B0 65px, transparent 65px), repeating-linear-gradient(180deg, transparent 0, transparent 39px, #B9D7EE 39px, #B9D7EE 40px); border: 2px solid #141414; padding: 28px 32px 36px 96px; display: flex; flex-direction: column; gap: 30px">
+
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 2px solid #141414; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">
+        <span>Fiche recette n° 09</span>
+        <span>Boîte à recettes · Tome 1</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="nom" style="font-weight: 800; font-size: 20px">Le nom de la recette</label>
+        <input id="nom" type="text" placeholder="Par exemple : crêpes au chocolat" style="height: 62px; box-sizing: border-box; padding: 0 16px; font-family: 'Anybody', sans-serif; font-weight: 700; font-stretch: 110%; font-size: 26px; color: #141414; background: #FFFFFF; border: 2px solid #141414; border-radius: 0">
+      </div>
+
+      <fieldset style="margin: 0; padding: 0; border: none; display: flex; flex-direction: column">
+        <legend style="padding: 0; margin-bottom: 10px; font-weight: 800; font-size: 20px">C'est pour quand ?</legend>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+            <sc-if value="{{c.on}}" hint-placeholder-val="{{false}}">
+              <button type="button" aria-pressed="true" onClick="{{c.pick}}" style="min-height: 56px; padding: 0 22px; border: 2px solid #141414; background: #141414; color: #FFE800; font-family: inherit; font-size: 19px; font-weight: 800; cursor: pointer; border-radius: 0">{{c.label}}</button>
+            </sc-if>
+            <sc-if value="{{c.off}}" hint-placeholder-val="{{true}}">
+              <button type="button" aria-pressed="false" onClick="{{c.pick}}" class="btn-line" style="min-height: 56px; padding: 0 22px; border: 2px solid #141414; background: #FFFFFF; color: #141414; font-family: inherit; font-size: 19px; font-weight: 800; cursor: pointer; border-radius: 0">{{c.label}}</button>
+            </sc-if>
+          </sc-for>
+        </div>
+      </fieldset>
+
+      <fieldset style="margin: 0; padding: 0; border: none; display: flex; flex-direction: column">
+        <legend style="padding: 0; margin-bottom: 10px; font-weight: 800; font-size: 20px">C'est difficile ?</legend>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <sc-for list="{{levels}}" as="l" hint-placeholder-count="3">
+            <sc-if value="{{l.on}}" hint-placeholder-val="{{false}}">
+              <button type="button" aria-pressed="true" onClick="{{l.pick}}" style="display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 22px; border: 2px solid #141414; background: #141414; color: #FFE800; font-family: inherit; font-size: 19px; font-weight: 800; cursor: pointer; border-radius: 0">
+                <span aria-hidden="true" style="display: inline-flex; gap: 3px"><sc-for list="{{l.dots}}" as="d" hint-placeholder-count="3"><sc-if value="{{d.on}}" hint-placeholder-val="{{true}}"><span style="width: 12px; height: 12px; background: #FFE800"></span></sc-if><sc-if value="{{d.off}}" hint-placeholder-val="{{false}}"><span style="width: 12px; height: 12px; box-sizing: border-box; border: 2px solid #FFE800"></span></sc-if></sc-for></span>
+                {{l.label}}
+              </button>
+            </sc-if>
+            <sc-if value="{{l.off}}" hint-placeholder-val="{{true}}">
+              <button type="button" aria-pressed="false" onClick="{{l.pick}}" class="btn-line" style="display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 22px; border: 2px solid #141414; background: #FFFFFF; color: #141414; font-family: inherit; font-size: 19px; font-weight: 800; cursor: pointer; border-radius: 0">
+                <span aria-hidden="true" style="display: inline-flex; gap: 3px"><sc-for list="{{l.dots}}" as="d" hint-placeholder-count="3"><sc-if value="{{d.on}}" hint-placeholder-val="{{true}}"><span style="width: 12px; height: 12px; background: #141414"></span></sc-if><sc-if value="{{d.off}}" hint-placeholder-val="{{false}}"><span style="width: 12px; height: 12px; box-sizing: border-box; border: 2px solid #141414"></span></sc-if></sc-for></span>
+                {{l.label}}
+              </button>
+            </sc-if>
+          </sc-for>
+        </div>
+      </fieldset>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px">
+        <div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px">
+          <label for="temps" style="font-weight: 800; font-size: 20px">Combien de temps ?</label>
+          <input id="temps" type="text" placeholder="30 min" style="height: 58px; box-sizing: border-box; padding: 0 16px; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 20px; color: #141414; background: #FFFFFF; border: 2px solid #141414; border-radius: 0">
+        </div>
+        <div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px">
+          <label for="pers" style="font-weight: 800; font-size: 20px">Pour combien de personnes ?</label>
+          <input id="pers" type="number" min="1" max="20" placeholder="4" style="height: 58px; box-sizing: border-box; padding: 0 16px; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 20px; color: #141414; background: #FFFFFF; border: 2px solid #141414; border-radius: 0">
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px">
+        <div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px">
+          <label for="qui" style="font-weight: 800; font-size: 20px">Qui l'a trouvée ?</label>
+          <input id="qui" type="text" placeholder="Ton prénom" style="height: 58px; box-sizing: border-box; padding: 0 16px; font-family: inherit; font-size: 20px; color: #141414; background: #FFFFFF; border: 2px solid #141414; border-radius: 0">
+        </div>
+        <div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px">
+          <label for="ou" style="font-weight: 800; font-size: 20px">Où on l'a trouvée ?</label>
+          <input id="ou" type="text" placeholder="Un livre, un site, Mamie…" style="height: 58px; box-sizing: border-box; padding: 0 16px; font-family: inherit; font-size: 20px; color: #141414; background: #FFFFFF; border: 2px solid #141414; border-radius: 0">
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="ingr" style="font-weight: 800; font-size: 20px">Les ingrédients</label>
+        <span id="ingr-aide" style="font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 15px; font-weight: 700">un ingrédient par ligne</span>
+        <textarea id="ingr" aria-describedby="ingr-aide" rows="5" placeholder="250 g de farine&#10;4 œufs&#10;50 cl de lait" style="box-sizing: border-box; padding: 6px 16px; font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 19px; line-height: 40px; color: #141414; background: transparent; border: 2px solid #141414; border-radius: 0; resize: vertical"></textarea>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="etapes" style="font-weight: 800; font-size: 20px">Les étapes</label>
+        <span id="etapes-aide" style="font-family: 'Atkinson Hyperlegible Mono', monospace; font-size: 15px; font-weight: 700">une étape par ligne, dans l'ordre</span>
+        <textarea id="etapes" aria-describedby="etapes-aide" rows="6" placeholder="Verser la farine dans un saladier&#10;Ajouter les œufs&#10;…" style="box-sizing: border-box; padding: 6px 16px; font-family: inherit; font-size: 20px; line-height: 40px; color: #141414; background: transparent; border: 2px solid #141414; border-radius: 0; resize: vertical"></textarea>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span style="font-weight: 800; font-size: 20px">Une photo ? <span style="font-weight: 400">(pas obligé)</span></span>
+        <label for="photo" style="position: relative; align-self: flex-start; width: 100%; max-width: 380px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 34px 24px 26px; border: 2px dashed #141414; background: #F5F3EE; transform: rotate(-1.5deg); cursor: pointer; text-align: center">
+          <span aria-hidden="true" style="position: absolute; top: -12px; left: -18px; width: 80px; height: 24px; background: rgba(255,232,0,0.8); transform: rotate(-30deg)"></span>
+          <span aria-hidden="true" style="position: absolute; bottom: -10px; right: -18px; width: 80px; height: 24px; background: rgba(255,232,0,0.8); transform: rotate(-30deg)"></span>
+          <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <span style="font-weight: 800">Coller une photo du plat</span>
+          <span style="font-family: 'Playwrite FR Moderne', cursive; font-size: 16px; line-height: 1.9">celle d'après la dégustation</span>
+          <input id="photo" type="file" accept="image/*" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+        </label>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; padding-top: 12px; border-top: 2px solid #141414">
+        <button type="button" onClick="{{save}}" class="btn-ink" style="display: inline-flex; align-items: center; gap: 12px; min-height: 62px; padding: 0 30px; border: 2px solid #141414; background: #141414; color: #FFFFFF; font-family: inherit; font-size: 21px; font-weight: 800; cursor: pointer; border-radius: 0">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="m5 12 5 5 9-10"/></svg>
+          Ranger dans la boîte
+        </button>
+        <a href="Main.dc.html" style="font-weight: 800; font-size: 19px; text-decoration-thickness: 2px; text-underline-offset: 4px">Annuler</a>
+      </div>
+    </form>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cat: 'Goûters', level: 1, saved: false };
+  }
+  renderVals() {
+    const cats = ['Petit-déj', 'Plats', 'Desserts', 'Goûters'].map((label) => ({
+      label, on: label === this.state.cat, off: label !== this.state.cat,
+      pick: () => this.setState({ cat: label })
+    }));
+    const levels = [[1, 'Facile'], [2, 'Moyen'], [3, 'Défi']].map(([v, label]) => ({
+      label, on: v === this.state.level, off: v !== this.state.level,
+      dots: [1, 2, 3].map((n) => ({ on: n <= v, off: n > v })),
+      pick: () => this.setState({ level: v })
+    }));
+    return {
+      cats,
+      levels,
+      saved: this.state.saved,
+      save: () => this.setState({ saved: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

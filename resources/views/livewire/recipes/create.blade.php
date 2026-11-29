@@ -1,0 +1,137 @@
+@php
+    $inputClass = 'box-border border-2 border-ink bg-white px-4 text-ink';
+    $describedBy = fn (string $field, ?string $help = null): string => trim(($help ?? '').' '.($errors->has($field) ? "{$field}-erreur" : ''));
+@endphp
+
+<div class="min-h-screen">
+    <x-site.top-bar />
+
+    <main class="mx-auto flex max-w-[880px] flex-col gap-8 px-4 pt-12 pb-18 sm:px-7">
+        <div class="flex flex-col gap-3.5">
+            <h1 class="display-title m-0 text-[clamp(48px,7vw,88px)] leading-[0.9]">Nouvelle recette</h1>
+            <p class="m-0 font-hand text-xl leading-[1.9]">tu as trouvé une super recette ? remplis la fiche !</p>
+        </div>
+
+        <div role="status">
+            @if ($savedRecipeSlug)
+                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-2 border-ink bg-white px-6 py-5.5">
+                    <span class="inline-block -rotate-5 border-4 border-ink bg-rose px-5 py-2.5 font-display text-[34px] leading-none font-black font-stretch-125% uppercase">Rangée !</span>
+                    <span class="flex-[1_1_240px] text-xl font-bold">La recette est dans la boîte. Bravo les chefs.</span>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="{{ route('recipes.show', $savedRecipeSlug) }}" class="btn-line min-h-[54px]">Voir la fiche</a>
+                        <a href="{{ route('home') }}" class="btn-ink min-h-[54px] px-5.5">Voir le sommaire</a>
+                    </div>
+                </div>
+            @endif
+        </div>
+
+        <form
+            wire:submit="save"
+            novalidate
+            class="fiche-bristol flex flex-col gap-7.5 px-5 pt-7 pb-9 sm:pr-8 sm:pl-24"
+        >
+            <div class="label-mono flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-1.5 text-[15px]">
+                <span>Fiche recette n° {{ $nextNumber }}</span>
+                <span>Boîte à recettes · Tome 1</span>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label for="nom" class="text-xl font-extrabold">Le nom de la recette</label>
+                <input id="nom" type="text" wire:model="form.title" placeholder="Par exemple : crêpes au chocolat" aria-invalid="{{ $errors->has('form.title') ? 'true' : 'false' }}" aria-describedby="{{ $describedBy('form.title') }}" class="{{ $inputClass }} h-[62px] font-display text-[26px] font-bold font-stretch-110%">
+                <x-site.field-error for="form.title" />
+            </div>
+
+            <fieldset class="m-0 flex flex-col border-0 p-0">
+                <legend class="mb-2.5 p-0 text-xl font-extrabold">C'est pour quand ?</legend>
+                <div class="flex flex-wrap gap-2.5">
+                    @foreach ($categories as $category)
+                        <button type="button" wire:key="category-{{ $category->id }}" wire:click="$set('form.categoryId', {{ $category->id }})" aria-pressed="{{ $form->categoryId === $category->id ? 'true' : 'false' }}" @class(['min-h-14', 'btn-on' => $form->categoryId === $category->id, 'btn-line px-5.5' => $form->categoryId !== $category->id])>
+                            {{ $category->name }}
+                        </button>
+                    @endforeach
+                </div>
+                <div class="mt-2"><x-site.field-error for="form.categoryId" /></div>
+            </fieldset>
+
+            <fieldset class="m-0 flex flex-col border-0 p-0">
+                <legend class="mb-2.5 p-0 text-xl font-extrabold">C'est difficile ?</legend>
+                <div class="flex flex-wrap gap-2.5">
+                    @foreach ($difficulties as $difficulty)
+                        @php($isChosen = $form->difficulty === $difficulty->value)
+                        <button type="button" wire:key="difficulty-{{ $difficulty->value }}" wire:click="$set('form.difficulty', '{{ $difficulty->value }}')" aria-pressed="{{ $isChosen ? 'true' : 'false' }}" @class(['min-h-14', 'btn-on' => $isChosen, 'btn-line gap-3 px-5.5' => ! $isChosen])>
+                            <x-site.difficulty :difficulty="$difficulty" :size="12" :color="$isChosen ? 'var(--color-jaune)' : 'var(--color-ink)'" class="gap-3" />
+                        </button>
+                    @endforeach
+                </div>
+                <div class="mt-2"><x-site.field-error for="form.difficulty" /></div>
+            </fieldset>
+
+            <div class="flex flex-wrap gap-5">
+                <div class="flex flex-[1_1_220px] flex-col gap-2">
+                    <label for="temps" class="text-xl font-extrabold">Combien de temps ?</label>
+                    <input id="temps" type="text" wire:model="form.duration" placeholder="30 min" aria-invalid="{{ $errors->has('form.duration') ? 'true' : 'false' }}" aria-describedby="{{ $describedBy('form.duration') }}" class="{{ $inputClass }} h-[58px] font-mono text-xl">
+                    <x-site.field-error for="form.duration" />
+                </div>
+                <div class="flex flex-[1_1_220px] flex-col gap-2">
+                    <label for="pers" class="text-xl font-extrabold">Pour combien de personnes ?</label>
+                    <input id="pers" type="number" min="1" max="20" wire:model="form.servings" placeholder="4" aria-invalid="{{ $errors->has('form.servings') ? 'true' : 'false' }}" aria-describedby="{{ $describedBy('form.servings') }}" class="{{ $inputClass }} h-[58px] font-mono text-xl">
+                    <x-site.field-error for="form.servings" />
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-5">
+                <div class="flex flex-[1_1_220px] flex-col gap-2">
+                    <label for="qui" class="text-xl font-extrabold">Qui l'a trouvée ?</label>
+                    <input id="qui" type="text" wire:model="form.foundBy" placeholder="Ton prénom" aria-describedby="{{ $describedBy('form.foundBy') }}" class="{{ $inputClass }} h-[58px] text-xl">
+                    <x-site.field-error for="form.foundBy" />
+                </div>
+                <div class="flex flex-[1_1_220px] flex-col gap-2">
+                    <label for="ou" class="text-xl font-extrabold">Où on l'a trouvée ?</label>
+                    <input id="ou" type="text" wire:model="form.source" placeholder="Un livre, un site, Mamie…" aria-describedby="{{ $describedBy('form.source') }}" class="{{ $inputClass }} h-[58px] text-xl">
+                    <x-site.field-error for="form.source" />
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+                <label for="ingr" class="text-xl font-extrabold">Les ingrédients</label>
+                <span id="ingr-aide" class="font-mono text-[15px] font-bold">un ingrédient par ligne</span>
+                <textarea id="ingr" rows="5" wire:model="form.ingredients" aria-invalid="{{ $errors->has('form.ingredients') ? 'true' : 'false' }}" aria-describedby="{{ $describedBy('form.ingredients', 'ingr-aide') }}" placeholder="250 g de farine&#10;4 œufs&#10;50 cl de lait" class="box-border resize-y border-2 border-ink bg-transparent px-4 py-1.5 font-mono text-[19px] leading-10 text-ink"></textarea>
+                <x-site.field-error for="form.ingredients" />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+                <label for="etapes" class="text-xl font-extrabold">Les étapes</label>
+                <span id="etapes-aide" class="font-mono text-[15px] font-bold">une étape par ligne, dans l'ordre</span>
+                <textarea id="etapes" rows="6" wire:model="form.steps" aria-invalid="{{ $errors->has('form.steps') ? 'true' : 'false' }}" aria-describedby="{{ $describedBy('form.steps', 'etapes-aide') }}" placeholder="Verser la farine dans un saladier&#10;Ajouter les œufs&#10;…" class="box-border resize-y border-2 border-ink bg-transparent px-4 py-1.5 text-xl leading-10 text-ink"></textarea>
+                <x-site.field-error for="form.steps" />
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <span class="text-xl font-extrabold">Une photo ? <span class="font-normal">(pas obligé)</span></span>
+                <label for="photo" class="relative box-border flex w-full max-w-[380px] -rotate-[1.5deg] cursor-pointer flex-col items-center gap-2 self-start border-2 border-dashed border-ink bg-paper px-6 pt-8.5 pb-6.5 text-center">
+                    <span aria-hidden="true" class="absolute -top-3 -left-4.5 h-6 w-20 -rotate-30 bg-jaune/80"></span>
+                    <span aria-hidden="true" class="absolute -right-4.5 -bottom-2.5 h-6 w-20 -rotate-30 bg-jaune/80"></span>
+                    @if ($form->photo && $form->photo->isPreviewable())
+                        <img src="{{ $form->photo->temporaryUrl() }}" alt="Aperçu de la photo" class="max-h-48 border-2 border-ink object-cover">
+                        <span class="font-extrabold">Changer la photo</span>
+                    @else
+                        <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                        <span class="font-extrabold">Coller une photo du plat</span>
+                        <span class="font-hand text-base leading-[1.9]">celle d'après la dégustation</span>
+                    @endif
+                    <span wire:loading wire:target="form.photo" class="font-mono text-[15px] font-bold">envoi en cours…</span>
+                    <input id="photo" type="file" accept="image/*" wire:model="form.photo" class="absolute size-px opacity-0">
+                </label>
+                <x-site.field-error for="form.photo" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-4 border-t-2 border-ink pt-3">
+                <button type="submit" wire:loading.attr="disabled" class="btn-ink min-h-[62px] px-7.5 text-[21px] disabled:opacity-60">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="m5 12 5 5 9-10"/></svg>
+                    Ranger dans la boîte
+                </button>
+                <a href="{{ route('home') }}" class="text-[19px] font-extrabold decoration-2 underline-offset-4">Annuler</a>
+            </div>
+        </form>
+    </main>
+</div>
