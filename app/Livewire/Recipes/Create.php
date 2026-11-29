@@ -32,10 +32,11 @@ class Create extends Component
 
     public function render(): View
     {
-        return view('livewire.recipes.create', [
+        return view('livewire.recipes.form', [
             'categories' => Category::query()->ordered()->get(),
             'difficulties' => Difficulty::cases(),
-            'nextNumber' => str_pad((string) (Recipe::query()->published()->count() + 1), 2, '0', STR_PAD_LEFT),
+            'ficheNumber' => str_pad((string) (Recipe::query()->published()->count() + 1), 2, '0', STR_PAD_LEFT),
+            'isEditing' => false,
         ]);
     }
 }

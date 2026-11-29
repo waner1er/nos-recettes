@@ -1,5 +1,6 @@
 <x-layouts::site :title="$recipe->title">
     @php($canRate = auth()->check() && ! config('site.static_export'))
+    @php($canEdit = $canRate)
 
     <div data-recipe-card data-base-servings="{{ $recipe->servings }}">
         <x-site.top-bar />
@@ -23,11 +24,17 @@
                         <span class="inline-block -rotate-4 border-2 border-ink bg-rose px-2.5 py-0.75">Coup de cœur</span>
                     @endif
                 </div>
-                <h1 class="display-title m-0 max-w-[900px] text-[clamp(60px,9vw,128px)] leading-[0.88]">{{ $recipe->title }}</h1>
+                <h1 class="display-title m-0 max-w-[900px] text-[clamp(42px,6vw,84px)] leading-[0.92]">{{ $recipe->title }}</h1>
                 @if ($recipe->found_by || $recipe->source)
                     <p class="m-0 max-w-[600px] font-hand text-[21px] leading-[1.9]">
                         trouvée{{ $recipe->found_by ? ' par '.$recipe->found_by : '' }}{{ $recipe->source ? ' dans '.$recipe->source : '' }}
                     </p>
+                @endif
+                @if ($canEdit)
+                    <a href="{{ route('recipes.edit', $recipe) }}" class="btn-line min-h-[50px] self-start">
+                        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+                        Modifier la fiche
+                    </a>
                 @endif
             </div>
         </header>

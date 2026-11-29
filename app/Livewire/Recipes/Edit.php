@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Livewire\Recipes;
+
+use App\Actions\UpdateRecipe;
+use App\Enums\Difficulty;
+use App\Livewire\Forms\RecipeForm;
+use App\Models\Category;
+use App\Models\Recipe;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+
+#[Layout('layouts::site')]
+class Edit extends Component
+{
+    use WithFileUploads;
+
+    public RecipeForm $form;
+
+    public ?string $savedRecipeSlug = null;
+
+    public function mount(Recipe $recipe): void
+    {
+        $this->form->fillFromRecipe($recipe);
+    }
+
+    public function save(UpdateRecipe $updateRecipe): void
+    {
+        $recipe = $this->form->update($updateRecipe);
+
+        $this->savedRecipeSlug = $recipe->slug;
+    }
+
+    public function render(): View
+    {
+        $recipe = $this->form->recipe;
+
+        return view('livewire.recipes.form', [
+            'categories' => Category::query()->ordered()->get(),
+            'difficulties' => Difficulty::cases(),
+            'ficheNumber' => $recipe?->sequenceNumber(),
+            'isEditing' => true,
+        ])->title("Modifier · {$recipe?->title}");
+    }
+}

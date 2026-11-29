@@ -8,15 +8,15 @@
 
     <main class="mx-auto flex max-w-[880px] flex-col gap-8 px-4 pt-12 pb-18 sm:px-7">
         <div class="flex flex-col gap-3.5">
-            <h1 class="display-title m-0 text-[clamp(48px,7vw,88px)] leading-[0.9]">Nouvelle recette</h1>
-            <p class="m-0 font-hand text-xl leading-[1.9]">tu as trouvé une super recette ? remplis la fiche !</p>
+            <h1 class="display-title m-0 text-[clamp(48px,7vw,88px)] leading-[0.9]">{{ $isEditing ? 'Modifier la recette' : 'Nouvelle recette' }}</h1>
+            <p class="m-0 font-hand text-xl leading-[1.9]">{{ $isEditing ? 'une faute, un ingrédient oublié ? corrige la fiche !' : 'tu as trouvé une super recette ? remplis la fiche !' }}</p>
         </div>
 
         <div role="status">
             @if ($savedRecipeSlug)
                 <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-2 border-ink bg-white px-6 py-5.5">
-                    <span class="inline-block -rotate-5 border-4 border-ink bg-rose px-5 py-2.5 font-display text-[34px] leading-none font-black font-stretch-125% uppercase">Rangée !</span>
-                    <span class="flex-[1_1_240px] text-xl font-bold">La recette est dans la boîte. Bravo les chefs.</span>
+                    <span class="inline-block -rotate-5 border-4 border-ink bg-rose px-5 py-2.5 font-display text-[34px] leading-none font-black font-stretch-125% uppercase">{{ $isEditing ? 'Corrigée !' : 'Rangée !' }}</span>
+                    <span class="flex-[1_1_240px] text-xl font-bold">{{ $isEditing ? 'La fiche est à jour.' : 'La recette est dans la boîte. Bravo les chefs.' }}</span>
                     <div class="flex flex-wrap gap-3">
                         <a href="{{ route('recipes.show', $savedRecipeSlug) }}" class="btn-line min-h-[54px]">Voir la fiche</a>
                         <a href="{{ route('home') }}" class="btn-ink min-h-[54px] px-5.5">Voir le sommaire</a>
@@ -31,7 +31,7 @@
             class="fiche-bristol flex flex-col gap-7.5 px-5 pt-7 pb-9 sm:pr-8 sm:pl-24"
         >
             <div class="label-mono flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-1.5 text-[15px]">
-                <span>Fiche recette n° {{ $nextNumber }}</span>
+                <span>Fiche recette n° {{ $ficheNumber }}</span>
                 <span>Boîte à recettes · Tome 1</span>
             </div>
 
@@ -114,6 +114,9 @@
                     @if ($form->photo && $form->photo->isPreviewable())
                         <img src="{{ $form->photo->temporaryUrl() }}" alt="Aperçu de la photo" class="max-h-48 border-2 border-ink object-cover">
                         <span class="font-extrabold">Changer la photo</span>
+                    @elseif ($form->recipe?->image_url && ! $form->removePhoto)
+                        <img src="{{ $form->recipe->image_url }}" alt="Photo actuelle de la recette" class="max-h-48 border-2 border-ink object-cover">
+                        <span class="font-extrabold">Changer la photo</span>
                     @else
                         <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
                         <span class="font-extrabold">Coller une photo du plat</span>
@@ -122,15 +125,21 @@
                     <span wire:loading wire:target="form.photo" class="font-mono text-[15px] font-bold">envoi en cours…</span>
                     <input id="photo" type="file" accept="image/*" wire:model="form.photo" class="absolute size-px opacity-0">
                 </label>
+                @if ($form->recipe?->image_path && ! $form->photo)
+                    <label class="flex cursor-pointer items-center gap-3 self-start text-lg font-bold">
+                        <input type="checkbox" wire:model.live="form.removePhoto" class="m-0 size-6 accent-ink">
+                        Retirer la photo
+                    </label>
+                @endif
                 <x-site.field-error for="form.photo" />
             </div>
 
             <div class="flex flex-wrap items-center gap-x-6 gap-y-4 border-t-2 border-ink pt-3">
                 <button type="submit" wire:loading.attr="disabled" class="btn-ink min-h-[62px] px-7.5 text-[21px] disabled:opacity-60">
                     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="m5 12 5 5 9-10"/></svg>
-                    Ranger dans la boîte
+                    {{ $isEditing ? 'Enregistrer les changements' : 'Ranger dans la boîte' }}
                 </button>
-                <a href="{{ route('home') }}" class="text-[19px] font-extrabold decoration-2 underline-offset-4">Annuler</a>
+                <a href="{{ $isEditing && $form->recipe ? route('recipes.show', $form->recipe) : route('home') }}" class="text-[19px] font-extrabold decoration-2 underline-offset-4">Annuler</a>
             </div>
         </form>
     </main>

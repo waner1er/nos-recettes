@@ -3,13 +3,18 @@
 namespace App\Livewire\Forms;
 
 use App\Actions\CreateRecipe;
+use App\Actions\UpdateRecipe;
 use App\Enums\Difficulty;
+use App\Models\Ingredient;
 use App\Models\Recipe;
+use App\Models\Step;
 use App\Support\Duration;
 use Closure;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Form;
+use LogicException;
 
 class RecipeForm extends Form
 {
@@ -32,6 +37,37 @@ class RecipeForm extends Form
     public string $steps = '';
 
     public ?UploadedFile $photo = null;
+
+    /**
+     * Recette en cours de modification (null quand on en crée une nouvelle).
+     */
+    public ?Recipe $recipe = null;
+
+    /**
+     * Demande de retirer la photo déjà rangée avec la recette.
+     */
+    public bool $removePhoto = false;
+
+    /**
+     * Remplit la fiche avec une recette existante pour la modifier.
+     */
+    public function fillFromRecipe(Recipe $recipe): void
+    {
+        $recipe->loadMissing(['ingredients', 'steps']);
+
+        $this->recipe = $recipe;
+        $this->title = $recipe->title;
+        $this->categoryId = $recipe->category_id;
+        $this->difficulty = $recipe->difficulty->value;
+        $this->duration = $recipe->duration_minutes !== null ? Duration::format($recipe->duration_minutes) : '';
+        $this->servings = $recipe->servings;
+        $this->foundBy = (string) $recipe->found_by;
+        $this->source = (string) $recipe->source;
+        $this->ingredients = $recipe->ingredients
+            ->map(fn (Ingredient $ingredient): string => trim("{$ingredient->quantityLabel()} {$ingredient->name}"))
+            ->implode("\n");
+        $this->steps = $recipe->steps->map(fn (Step $step): string => $step->text)->implode("\n");
+    }
 
     /**
      * @return array<string, list<mixed>>
@@ -92,13 +128,7 @@ class RecipeForm extends Form
 
         $recipe = $createRecipe->create(
             [
-                'category_id' => $this->categoryId,
-                'title' => trim($this->title),
-                'difficulty' => $this->difficulty,
-                'duration_minutes' => Duration::parse($this->duration),
-                'servings' => $this->servings,
-                'found_by' => filled($this->foundBy) ? trim($this->foundBy) : null,
-                'source' => filled($this->source) ? trim($this->source) : null,
+                ...$this->recipeAttributes(),
                 'image_path' => $this->photo?->store('recipes', 'public'),
                 'published_at' => now(),
             ],
@@ -109,6 +139,59 @@ class RecipeForm extends Form
         $this->reset();
 
         return $recipe;
+    }
+
+    /**
+     * Valide la fiche et enregistre les changements de la recette en cours de modification.
+     */
+    public function update(UpdateRecipe $updateRecipe): Recipe
+    {
+        $this->validate();
+
+        $recipe = $this->recipe ?? throw new LogicException('Aucune recette à modifier.');
+        $previousImagePath = $recipe->image_path;
+        $imagePath = match (true) {
+            $this->photo !== null => $this->photo->store('recipes', 'public'),
+            $this->removePhoto => null,
+            default => $previousImagePath,
+        };
+
+        $updateRecipe->update(
+            $recipe,
+            [
+                ...$this->recipeAttributes(),
+                'image_path' => $imagePath,
+            ],
+            $this->lines($this->ingredients),
+            $this->lines($this->steps),
+        );
+
+        if ($previousImagePath !== null && $previousImagePath !== $imagePath) {
+            Storage::disk('public')->delete($previousImagePath);
+        }
+
+        $this->fillFromRecipe($recipe->refresh());
+        $this->reset('photo', 'removePhoto');
+
+        return $recipe;
+    }
+
+    /**
+     * Colonnes communes à la création et à la modification.
+     *
+     * @return array<string, mixed>
+     */
+    private function recipeAttributes(): array
+    {
+        return [
+            'category_id' => $this->categoryId,
+            'title' => trim($this->title),
+            'difficulty' => $this->difficulty,
+            'duration_minutes' => Duration::parse($this->duration),
+            'servings' => $this->servings,
+            'found_by' => filled($this->foundBy) ? trim($this->foundBy) : null,
+            'source' => filled($this->source) ? trim($this->source) : null,
+        ];
     }
 
     /**
