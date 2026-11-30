@@ -22,8 +22,6 @@ class RecipeSeeder extends Seeder
                 [
                     'category_id' => $categories[$recipe['category']],
                     'title' => $recipe['title'],
-                    'found_by' => $recipe['found_by'],
-                    'source' => $recipe['source'],
                     'tip' => $recipe['tip'] ?? null,
                     'icon' => $recipe['icon'],
                     'duration_minutes' => $recipe['duration'],
@@ -49,8 +47,6 @@ class RecipeSeeder extends Seeder
             [
                 'title' => 'Les crêpes',
                 'category' => 'Goûters',
-                'found_by' => 'Léa',
-                'source' => 'le carnet de Mamie',
                 'icon' => RecipeIcon::Stack,
                 'duration' => 30,
                 'rest' => 60,
@@ -71,8 +67,6 @@ class RecipeSeeder extends Seeder
             [
                 'title' => 'Gâteau au yaourt',
                 'category' => 'Desserts',
-                'found_by' => 'Tom',
-                'source' => 'l\'école',
                 'icon' => RecipeIcon::Cake,
                 'duration' => 45,
                 'difficulty' => Difficulty::Easy,
@@ -90,8 +84,6 @@ class RecipeSeeder extends Seeder
             [
                 'title' => 'Pâtes au pesto',
                 'category' => 'Plats',
-                'found_by' => 'Papa',
-                'source' => 'un voyage en Italie',
                 'icon' => RecipeIcon::Bowl,
                 'duration' => 15,
                 'difficulty' => Difficulty::Easy,
@@ -107,8 +99,6 @@ class RecipeSeeder extends Seeder
             [
                 'title' => 'Croque-monsieur',
                 'category' => 'Plats',
-                'found_by' => 'Léa',
-                'source' => 'un livre',
                 'icon' => RecipeIcon::Bowl,
                 'duration' => 20,
                 'difficulty' => Difficulty::Easy,
@@ -123,8 +113,6 @@ class RecipeSeeder extends Seeder
             [
                 'title' => 'Cookies aux pépites',
                 'category' => 'Goûters',
-                'found_by' => 'Tom',
-                'source' => 'un site',
                 'icon' => RecipeIcon::Cookie,
                 'duration' => 30,
                 'difficulty' => Difficulty::Medium,
@@ -143,8 +131,6 @@ class RecipeSeeder extends Seeder
             [
                 'title' => 'Pancakes moelleux',
                 'category' => 'Petit-déj',
-                'found_by' => 'Papa',
-                'source' => 'un livre',
                 'icon' => RecipeIcon::Stack,
                 'duration' => 25,
                 'difficulty' => Difficulty::Easy,
@@ -160,8 +146,6 @@ class RecipeSeeder extends Seeder
             [
                 'title' => 'Quiche lorraine',
                 'category' => 'Plats',
-                'found_by' => 'Léa',
-                'source' => 'le carnet de Mamie',
                 'icon' => RecipeIcon::Bowl,
                 'duration' => 60,
                 'difficulty' => Difficulty::Medium,
@@ -177,8 +161,6 @@ class RecipeSeeder extends Seeder
             [
                 'title' => 'Mousse au chocolat',
                 'category' => 'Desserts',
-                'found_by' => 'Tom',
-                'source' => 'un site',
                 'icon' => RecipeIcon::Cup,
                 'duration' => 20,
                 'rest' => 180,

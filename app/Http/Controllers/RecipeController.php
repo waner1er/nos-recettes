@@ -6,7 +6,8 @@ use App\Models\Category;
 use App\Models\Ingredient;
 use App\Models\Recipe;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Collection;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -40,7 +41,6 @@ class RecipeController extends Controller
                 'searchKey' => Str::of($recipe->title)->ascii()->lower()->squish()->toString(),
             ]),
             'tabs' => $tabs,
-            'authors' => $this->authorsLabel($recipes->toBase()),
         ]);
     }
 
@@ -61,20 +61,17 @@ class RecipeController extends Controller
     }
 
     /**
-     * « Léa, Tom et Papa » à partir des personnes qui ont trouvé les recettes.
-     *
-     * @param  Collection<int, Recipe>  $recipes
+     * Retire une fiche de la boîte (site local, membre connecté) : ses ingrédients et
+     * ses étapes partent avec elle, et sa photo est effacée du disque.
      */
-    private function authorsLabel(Collection $recipes): ?string
+    public function destroy(Recipe $recipe): RedirectResponse
     {
-        $authors = $recipes->pluck('found_by')->filter()->unique()->values();
+        $recipe->delete();
 
-        if ($authors->isEmpty()) {
-            return null;
+        if ($recipe->image_path) {
+            Storage::disk('public')->delete($recipe->image_path);
         }
 
-        return $authors->count() === 1
-            ? $authors->first()
-            : $authors->slice(0, -1)->implode(', ').' et '.$authors->last();
+        return to_route('home')->with('status', "« {$recipe->title} » a été retirée de la boîte.");
     }
 }

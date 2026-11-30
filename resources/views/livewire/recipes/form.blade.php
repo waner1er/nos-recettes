@@ -22,6 +22,8 @@
                         <a href="{{ route('home') }}" class="btn-ink min-h-[54px] px-5.5">Voir le sommaire</a>
                     </div>
                 </div>
+            @elseif ($importedFrom ?? null)
+                <x-site.status :message="'Recette importée depuis '.$importedFrom.'. Relis les quantités et les étapes, puis choisis quand on la mange.'" class="break-words" />
             @endif
         </div>
 
@@ -79,19 +81,6 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap gap-5">
-                <div class="flex flex-[1_1_220px] flex-col gap-2">
-                    <label for="qui" class="text-xl font-extrabold">Qui l'a trouvée ?</label>
-                    <input id="qui" type="text" wire:model="form.foundBy" placeholder="Ton prénom" aria-describedby="{{ $describedBy('form.foundBy') }}" class="{{ $inputClass }} h-[58px] text-xl">
-                    <x-site.field-error for="form.foundBy" />
-                </div>
-                <div class="flex flex-[1_1_220px] flex-col gap-2">
-                    <label for="ou" class="text-xl font-extrabold">Où on l'a trouvée ?</label>
-                    <input id="ou" type="text" wire:model="form.source" placeholder="Un livre, un site, Mamie…" aria-describedby="{{ $describedBy('form.source') }}" class="{{ $inputClass }} h-[58px] text-xl">
-                    <x-site.field-error for="form.source" />
-                </div>
-            </div>
-
             <div class="flex flex-col gap-1.5">
                 <label for="ingr" class="text-xl font-extrabold">Les ingrédients</label>
                 <span id="ingr-aide" class="font-mono text-[15px] font-bold">un ingrédient par ligne</span>
@@ -114,6 +103,9 @@
                     @if ($form->photo && $form->photo->isPreviewable())
                         <img src="{{ $form->photo->temporaryUrl() }}" alt="Aperçu de la photo" class="max-h-48 border-2 border-ink object-cover">
                         <span class="font-extrabold">Changer la photo</span>
+                    @elseif ($form->importedImage())
+                        <img src="{{ Storage::disk('public')->url($form->importedImage()) }}" alt="Photo trouvée avec la recette" class="max-h-48 border-2 border-ink object-cover">
+                        <span class="font-extrabold">Changer la photo</span>
                     @elseif ($form->recipe?->image_url && ! $form->removePhoto)
                         <img src="{{ $form->recipe->image_url }}" alt="Photo actuelle de la recette" class="max-h-48 border-2 border-ink object-cover">
                         <span class="font-extrabold">Changer la photo</span>
@@ -125,7 +117,7 @@
                     <span wire:loading wire:target="form.photo" class="font-mono text-[15px] font-bold">envoi en cours…</span>
                     <input id="photo" type="file" accept="image/*" wire:model="form.photo" class="absolute size-px opacity-0">
                 </label>
-                @if ($form->recipe?->image_path && ! $form->photo)
+                @if (($form->recipe?->image_path || $form->importedImagePath) && ! $form->photo)
                     <label class="flex cursor-pointer items-center gap-3 self-start text-lg font-bold">
                         <input type="checkbox" wire:model.live="form.removePhoto" class="m-0 size-6 accent-ink">
                         Retirer la photo

@@ -15,13 +15,13 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Erwan',
+            'email' => 'riveterwan8@gmail.com',
         ]);
 
         $this->call([
             CategorySeeder::class,
-            RecipeSeeder::class,
+            // RecipeSeeder::class,
         ]);
     }
 }

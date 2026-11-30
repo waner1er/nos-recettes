@@ -1,8 +1,11 @@
 <?php
 
 use App\Models\Category;
+use App\Models\Ingredient;
 use App\Models\Recipe;
+use App\Models\Step;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 test('the summary lists published recipes only, in the order they were added', function () {
     Recipe::factory()->create(['title' => 'Les crêpes']);
@@ -93,3 +96,40 @@ test('a rating outside 1 to 5 is refused', function (mixed $rating) {
 
     expect($recipe->fresh()->rating)->toBe(2);
 })->with(['zero' => 0, 'six' => 6, 'not a number' => 'beaucoup']);
+
+test('only signed-in family members see the delete button on the summary', function () {
+    $recipe = Recipe::factory()->create();
+
+    $this->get(route('home'))->assertDontSee('data-delete-recipe', escape: false);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('home'))
+        ->assertSee('data-delete-recipe', escape: false)
+        ->assertSee('data-action="'.route('recipes.destroy', $recipe).'"', escape: false);
+});
+
+test('a family member can delete a recipe with its ingredients, steps and photo', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('recipes/crepes.jpg', 'photo');
+    $recipe = Recipe::factory()->create(['title' => 'Les crêpes', 'image_path' => 'recipes/crepes.jpg']);
+    $recipe->ingredients()->create(['position' => 1, 'quantity' => 250, 'unit' => 'g', 'name' => 'de farine']);
+    $recipe->steps()->create(['position' => 1, 'text' => 'Mélange tout.']);
+
+    $this->actingAs(User::factory()->create())
+        ->delete(route('recipes.destroy', $recipe))
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('status', '« Les crêpes » a été retirée de la boîte.');
+
+    expect(Recipe::find($recipe->id))->toBeNull()
+        ->and(Ingredient::where('recipe_id', $recipe->id)->exists())->toBeFalse()
+        ->and(Step::where('recipe_id', $recipe->id)->exists())->toBeFalse();
+    Storage::disk('public')->assertMissing('recipes/crepes.jpg');
+});
+
+test('a guest cannot delete a recipe', function () {
+    $recipe = Recipe::factory()->create();
+
+    $this->delete(route('recipes.destroy', $recipe))->assertRedirect(route('login'));
+
+    expect($recipe->fresh())->not->toBeNull();
+});

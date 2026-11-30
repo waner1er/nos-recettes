@@ -23,8 +23,6 @@ class RecipeFactory extends Factory
         return [
             'category_id' => Category::factory(),
             'title' => rtrim(fake()->unique()->sentence(3), '.'),
-            'found_by' => fake()->firstName(),
-            'source' => fake()->randomElement(['le carnet de Mamie', 'un livre', 'un site']),
             'tip' => null,
             'icon' => fake()->randomElement(RecipeIcon::cases()),
             'duration_minutes' => fake()->randomElement([15, 20, 30, 45, 60]),

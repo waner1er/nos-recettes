@@ -1,5 +1,6 @@
 <x-layouts::site title="Sommaire">
     @php($isStaticExport = (bool) config('site.static_export'))
+    @php($canManage = auth()->check() && ! $isStaticExport)
 
     <div data-recipe-index>
         <div class="border-b-2 border-ink">
@@ -26,7 +27,7 @@
                 <p class="m-0 max-w-[560px] font-hand text-2xl leading-[1.7]">les recettes qu'on trouve, on les garde
                     ici</p>
                 @unless ($isStaticExport)
-                    <div>
+                    <div class="flex flex-wrap gap-3">
                         <a href="{{ route('recipes.create') }}" class="btn-ink min-h-[58px] px-6.5">
                             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
                                 stroke="currentColor" stroke-width="3" stroke-linecap="square">
@@ -34,12 +35,23 @@
                             </svg>
                             Ajouter une recette
                         </a>
+                        @if ($canManage)
+                            <button type="button" data-import-open class="btn-line min-h-[58px] px-6">
+                                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+                                    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+                                </svg>
+                                Importer une recette
+                            </button>
+                        @endif
                     </div>
                 @endunless
             </div>
         </header>
 
         <main class="mx-auto flex max-w-[1200px] flex-col gap-9 px-4 pt-11 pb-10 sm:px-7">
+            <x-site.status :message="session('status')" />
+
             <div class="flex max-w-[720px] flex-col gap-2.5">
                 <label for="recherche" class="label-mono text-[15px]">Chercher une recette</label>
                 <div class="relative">
@@ -83,10 +95,10 @@
                     <ol class="m-0 list-none border-t-2 border-ink p-0" data-results
                         @if ($recipes->isEmpty()) hidden @endif>
                         @foreach ($recipes as ['recipe' => $recipe, 'number' => $number, 'searchKey' => $searchKey])
-                            <li class="border-b-2 border-ink" data-recipe data-search="{{ $searchKey }}"
+                            <li class="flex items-center border-b-2 border-ink" data-recipe data-search="{{ $searchKey }}"
                                 data-category="{{ $recipe->category->slug }}">
                                 <a href="{{ route('recipes.show', $recipe) }}"
-                                    class="group flex flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune">
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune">
                                     <span aria-hidden="true"
                                         class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso">{{ $number }}</span>
 
@@ -101,10 +113,6 @@
                                                 <span class="sticker -rotate-4 bg-rose">Coup de cœur</span>
                                             @endif
                                         </span>
-                                        {{-- @if ($recipe->found_by)
-                                            <span class="font-hand text-[17px] leading-[1.9]">trouvée par
-                                                {{ $recipe->found_by }}</span>
-                                        @endif --}}
                                     </span>
 
                                     <span
@@ -126,6 +134,19 @@
                                         <path d="M4 12h15M13 6l6 6-6 6" />
                                     </svg>
                                 </a>
+
+                                @if ($canManage)
+                                    <button type="button" data-delete-recipe
+                                        data-action="{{ route('recipes.destroy', $recipe) }}"
+                                        data-title="{{ $recipe->title }}"
+                                        aria-label="Supprimer « {{ $recipe->title }} »"
+                                        class="btn-line mx-2 size-[52px] shrink-0 justify-center px-0 hover:bg-rose">
+                                        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                                            <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+                                        </svg>
+                                    </button>
+                                @endif
                             </li>
                         @endforeach
                     </ol>
@@ -146,12 +167,92 @@
             </div>
         </main>
 
+        @if ($canManage)
+            <dialog data-delete-dialog aria-labelledby="delete-dialog-title"
+                class="m-auto w-[calc(100%-32px)] max-w-[520px] border-2 border-ink bg-white p-0 text-ink backdrop:bg-ink/60">
+                <div class="flex flex-col gap-5 p-7">
+                    <h2 id="delete-dialog-title"
+                        class="m-0 font-display text-[30px] leading-[1.05] font-extrabold font-stretch-112%">
+                        Supprimer « <span data-delete-title></span> » ?
+                    </h2>
+                    <p class="m-0 font-hand text-[19px] leading-[1.8]">la fiche, ses ingrédients et ses étapes partent
+                        à la poubelle. pas de retour possible !</p>
+                    <div class="flex flex-wrap justify-end gap-3">
+                        <form method="dialog">
+                            <button type="submit" autofocus class="btn-line min-h-[54px]">Garder la fiche</button>
+                        </form>
+                        <form method="POST" data-delete-form>
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-ink min-h-[54px] hover:bg-rose">Supprimer</button>
+                        </form>
+                    </div>
+                </div>
+            </dialog>
+        @endif
+
+        @if ($canManage)
+            <dialog data-import-dialog aria-labelledby="import-dialog-title"
+                @if ($errors->import->any()) data-open-on-load @endif
+                class="m-auto w-[calc(100%-32px)] max-w-[600px] border-2 border-ink bg-white p-0 text-ink backdrop:bg-ink/60">
+                <form method="POST" action="{{ route('recipes.import') }}" enctype="multipart/form-data"
+                    data-import-form class="flex flex-col gap-6 p-7">
+                    @csrf
+                    <div class="flex flex-col gap-2">
+                        <h2 id="import-dialog-title"
+                            class="m-0 font-display text-[30px] leading-[1.05] font-extrabold font-stretch-112%">
+                            Importer une recette</h2>
+                        <p class="m-0 font-hand text-[19px] leading-[1.8]">donne une seule source : on remplit la fiche,
+                            tu n'as plus qu'à vérifier.</p>
+                    </div>
+
+                    @error('source', 'import')
+                        <p role="alert" class="m-0 border-2 border-ink bg-rose px-4 py-3 font-bold">{{ $message }}</p>
+                    @enderror
+
+                    <div class="flex flex-col gap-2">
+                        <label for="import-url" class="text-lg font-extrabold">L'adresse d'une page</label>
+                        <input id="import-url" name="url" type="url" value="{{ old('url') }}"
+                            placeholder="https://…" autocomplete="off"
+                            class="field-input h-[54px] text-lg">
+                        @error('url', 'import')
+                            <span class="font-bold text-riso">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="import-file" class="text-lg font-extrabold">ou un fichier : la page enregistrée
+                            (Ctrl+S), un PDF, une photo de la recette</label>
+                        <input id="import-file" name="file" type="file"
+                            accept=".html,.htm,text/html,application/pdf,image/*"
+                            class="border-2 border-dashed border-ink bg-paper px-4 py-3 text-base">
+                        @error('file', 'import')
+                            <span class="font-bold text-riso">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="import-text" class="text-lg font-extrabold">ou son texte, copié-collé</label>
+                        <textarea id="import-text" name="text" rows="4"
+                            placeholder="Crêpes&#10;Pour 4 personnes&#10;Ingrédients : …"
+                            class="box-border resize-y border-2 border-ink bg-white px-4 py-2 text-lg text-ink">{{ old('text') }}</textarea>
+                        @error('text', 'import')
+                            <span class="font-bold text-riso">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-3">
+                        <button type="submit" formmethod="dialog" formnovalidate class="btn-line min-h-[54px]">Annuler</button>
+                        <button type="submit" data-import-submit class="btn-ink min-h-[54px]">Lire la recette</button>
+                    </div>
+                </form>
+            </dialog>
+        @endif
+
         <footer class="border-t-2 border-ink">
             <div
                 class="mx-auto flex max-w-[1200px] flex-wrap justify-between gap-x-8 gap-y-3 px-4 pt-6 pb-10 font-mono text-[15px] font-bold tracking-[0.04em] sm:px-7">
-                @if ($authors)
-                    <span>Fait à la maison</span>
-                @endif
+                <span>Fait à la maison</span>
                 <span class="inline-flex items-center gap-2.5"><span aria-hidden="true"
                         class="size-3.5 border-2 border-ink bg-rose"></span>Four, poêle, couteau : on appelle un
                     adulte</span>

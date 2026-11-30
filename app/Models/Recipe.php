@@ -25,8 +25,6 @@ use Illuminate\Support\Facades\Storage;
  * @property int $category_id
  * @property string $title
  * @property string $slug
- * @property string|null $found_by
- * @property string|null $source
  * @property string|null $tip
  * @property string|null $image_path
  * @property RecipeIcon $icon
@@ -47,8 +45,6 @@ use Illuminate\Support\Facades\Storage;
     'category_id',
     'title',
     'slug',
-    'found_by',
-    'source',
     'tip',
     'image_path',
     'icon',

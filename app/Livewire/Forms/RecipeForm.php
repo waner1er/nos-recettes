@@ -3,15 +3,19 @@
 namespace App\Livewire\Forms;
 
 use App\Actions\CreateRecipe;
+use App\Actions\ImportRecipe;
 use App\Actions\UpdateRecipe;
 use App\Enums\Difficulty;
+use App\Models\Category;
 use App\Models\Ingredient;
 use App\Models\Recipe;
 use App\Models\Step;
 use App\Support\Duration;
+use App\Support\RecipeImport\ImportedRecipe;
 use Closure;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Form;
 use LogicException;
@@ -27,10 +31,6 @@ class RecipeForm extends Form
     public string $duration = '';
 
     public ?int $servings = 4;
-
-    public string $foundBy = '';
-
-    public string $source = '';
 
     public string $ingredients = '';
 
@@ -49,6 +49,11 @@ class RecipeForm extends Form
     public bool $removePhoto = false;
 
     /**
+     * Photo téléchargée lors d'un import, utilisée si on n'en choisit pas d'autre.
+     */
+    public ?string $importedImagePath = null;
+
+    /**
      * Remplit la fiche avec une recette existante pour la modifier.
      */
     public function fillFromRecipe(Recipe $recipe): void
@@ -61,12 +66,55 @@ class RecipeForm extends Form
         $this->difficulty = $recipe->difficulty->value;
         $this->duration = $recipe->duration_minutes !== null ? Duration::format($recipe->duration_minutes) : '';
         $this->servings = $recipe->servings;
-        $this->foundBy = (string) $recipe->found_by;
-        $this->source = (string) $recipe->source;
         $this->ingredients = $recipe->ingredients
             ->map(fn (Ingredient $ingredient): string => trim("{$ingredient->quantityLabel()} {$ingredient->name}"))
             ->implode("\n");
         $this->steps = $recipe->steps->map(fn (Step $step): string => $step->text)->implode("\n");
+    }
+
+    /**
+     * Remplit la fiche avec une recette importée, à relire avant de la ranger.
+     */
+    public function fillFromImport(ImportedRecipe $draft): void
+    {
+        $this->title = Str::limit($draft->title, 120, '');
+        $this->categoryId = $this->guessCategoryId($draft->categoryHint);
+        $this->duration = $draft->durationMinutes !== null ? Duration::format($draft->durationMinutes) : '';
+        $this->servings = $draft->servings !== null ? max(1, min(20, $draft->servings)) : $this->servings;
+        $this->ingredients = implode("\n", $draft->ingredients);
+        $this->steps = implode("\n", $draft->steps);
+        $this->importedImagePath = $draft->imagePath;
+    }
+
+    /**
+     * Photo importée encore valable : seulement un fichier rangé par l'import.
+     */
+    public function importedImage(): ?string
+    {
+        $pattern = '#^'.preg_quote(ImportRecipe::IMAGE_DIRECTORY, '#').'/[A-Za-z0-9]{40}\.(?:jpg|png|webp|gif)$#';
+
+        return $this->importedImagePath !== null && ! $this->removePhoto && preg_match($pattern, $this->importedImagePath)
+            ? $this->importedImagePath
+            : null;
+    }
+
+    /**
+     * Catégorie dont le nom ressemble à celle écrite par la source (« Dessert » → « Desserts »).
+     */
+    private function guessCategoryId(?string $hint): ?int
+    {
+        $normalize = fn (string $value): string => Str::of($value)->ascii()->lower()->squish()->toString();
+        $words = collect(preg_split('/[^a-z]+/', $normalize((string) $hint)) ?: [])
+            ->filter(fn (string $word): bool => strlen($word) > 2)
+            ->map(fn (string $word): string => rtrim($word, 's'));
+
+        if ($words->isEmpty()) {
+            return null;
+        }
+
+        return Category::query()->ordered()->get()
+            ->first(fn (Category $category): bool => $words->contains(rtrim($normalize($category->name), 's')))
+            ?->id;
     }
 
     /**
@@ -84,8 +132,6 @@ class RecipeForm extends Form
                 }
             }],
             'servings' => ['required', 'integer', 'between:1,20'],
-            'foundBy' => ['nullable', 'string', 'max:60'],
-            'source' => ['nullable', 'string', 'max:120'],
             'ingredients' => ['required', 'string', 'max:3000'],
             'steps' => ['required', 'string', 'max:6000'],
             'photo' => ['nullable', 'image', 'max:5120'],
@@ -108,8 +154,6 @@ class RecipeForm extends Form
             'servings.required' => 'Pour combien de personnes ?',
             'servings.integer' => 'Écris un nombre de personnes.',
             'servings.between' => 'Entre 1 et 20 personnes.',
-            'foundBy.max' => '60 caractères maximum.',
-            'source.max' => '120 caractères maximum.',
             'ingredients.required' => 'Ajoute au moins un ingrédient.',
             'ingredients.max' => 'La liste est trop longue.',
             'steps.required' => 'Ajoute au moins une étape.',
@@ -129,7 +173,7 @@ class RecipeForm extends Form
         $recipe = $createRecipe->create(
             [
                 ...$this->recipeAttributes(),
-                'image_path' => $this->photo?->store('recipes', 'public'),
+                'image_path' => $this->photo?->store('recipes', 'public') ?? $this->importedImage(),
                 'published_at' => now(),
             ],
             $this->lines($this->ingredients),
@@ -189,8 +233,6 @@ class RecipeForm extends Form
             'difficulty' => $this->difficulty,
             'duration_minutes' => Duration::parse($this->duration),
             'servings' => $this->servings,
-            'found_by' => filled($this->foundBy) ? trim($this->foundBy) : null,
-            'source' => filled($this->source) ? trim($this->source) : null,
         ];
     }
 

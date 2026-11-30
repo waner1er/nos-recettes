@@ -40,4 +40,19 @@ final class Duration
 
         return null;
     }
+
+    /**
+     * Lit une durée au format ISO 8601 des sites de recettes : « PT1H15M », « PT45M », « P0DT2H ».
+     * Renvoie null si le format n'est pas reconnu ou si la durée est nulle.
+     */
+    public static function fromIso8601(string $value): ?int
+    {
+        if (! preg_match('/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:\d+(?:\.\d+)?S)?)?$/i', trim($value), $matches)) {
+            return null;
+        }
+
+        $minutes = (int) ($matches[1] ?? 0) * 1440 + (int) ($matches[2] ?? 0) * 60 + (int) ($matches[3] ?? 0);
+
+        return $minutes > 0 ? $minutes : null;
+    }
 }

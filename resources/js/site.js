@@ -57,11 +57,69 @@ function setUpRecipeIndex(root) {
         resultsCount.textContent = pluralizeRecipes(visibleCount);
     };
 
+    setUpDeleteDialog(root);
+    setUpImportDialog(root);
+
     searchInput.addEventListener('input', render);
     tabs.forEach((tab) => tab.addEventListener('click', () => {
         category = tab.dataset.categoryTab;
         render();
     }));
+}
+
+/** Referme une modale quand on clique sur le fond assombri, autour de la boîte. */
+const closeOnBackdropClick = (dialog) => dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) {
+        dialog.close();
+    }
+});
+
+/** Sommaire (membre connecté) : confirmation avant de supprimer une fiche. */
+function setUpDeleteDialog(root) {
+    const dialog = root.querySelector('[data-delete-dialog]');
+
+    if (! dialog) {
+        return;
+    }
+
+    const form = dialog.querySelector('[data-delete-form]');
+    const title = dialog.querySelector('[data-delete-title]');
+
+    root.querySelectorAll('[data-delete-recipe]').forEach((button) => button.addEventListener('click', () => {
+        form.action = button.dataset.action;
+        title.textContent = button.dataset.title;
+        dialog.showModal();
+    }));
+
+    closeOnBackdropClick(dialog);
+}
+
+/** Sommaire (membre connecté) : importer une recette depuis une page, un fichier ou un texte. */
+function setUpImportDialog(root) {
+    const dialog = root.querySelector('[data-import-dialog]');
+
+    if (! dialog) {
+        return;
+    }
+
+    const submit = dialog.querySelector('[data-import-submit]');
+
+    root.querySelector('[data-import-open]').addEventListener('click', () => dialog.showModal());
+    closeOnBackdropClick(dialog);
+
+    // La lecture d'une page ou d'une photo peut prendre quelques secondes.
+    dialog.querySelector('[data-import-form]').addEventListener('submit', (event) => {
+        if (event.submitter !== submit) {
+            return;
+        }
+
+        submit.disabled = true;
+        submit.textContent = 'Lecture en cours…';
+    });
+
+    if (dialog.hasAttribute('data-open-on-load')) {
+        dialog.showModal();
+    }
 }
 
 /** Fiche recette : portions recalculées, ingrédients cochés, étapes validées une par une. */

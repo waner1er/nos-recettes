@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebPage", "name": "Le blog de Lucie"},
+            {
+                "@type": ["Recipe", "NewsArticle"],
+                "name": "Quiche lorraine",
+                "image": [{"@type": "ImageObject", "url": "https://exemple.test/quiche.jpg"}],
+                "recipeYield": ["4", "4 parts"],
+                "prepTime": "PT15M",
+                "cookTime": "PT30M",
+                "recipeIngredient": ["1 pâte brisée", "200 g de lardons", "3 œufs", "20 cl de crème"],
+                "recipeInstructions": [
+                    {"@type": "HowToSection", "name": "La pâte", "itemListElement": [
+                        {"@type": "HowToStep", "text": "Étale la pâte dans le moule."}
+                    ]},
+                    {"@type": "HowToSection", "name": "La garniture", "itemListElement": [
+                        {"@type": "HowToStep", "text": "Fais revenir les lardons."},
+                        {"@type": "HowToStep", "text": "Mélange les œufs et la crème, verse sur la pâte."}
+                    ]}
+                ]
+            }
+        ]
+    }
+    </script>
+</head>
+<body></body>
+</html>

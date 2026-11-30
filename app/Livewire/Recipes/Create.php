@@ -4,9 +4,11 @@ namespace App\Livewire\Recipes;
 
 use App\Actions\CreateRecipe;
 use App\Enums\Difficulty;
+use App\Http\Controllers\RecipeImportController;
 use App\Livewire\Forms\RecipeForm;
 use App\Models\Category;
 use App\Models\Recipe;
+use App\Support\RecipeImport\ImportedRecipe;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -23,11 +25,29 @@ class Create extends Component
 
     public ?string $savedRecipeSlug = null;
 
+    /**
+     * D'où vient la recette importée (adresse, nom de fichier), pour le bandeau de relecture.
+     */
+    public ?string $importedFrom = null;
+
+    public function mount(): void
+    {
+        $draft = session()->pull(RecipeImportController::SESSION_KEY);
+
+        if (is_array($draft)) {
+            $importedRecipe = ImportedRecipe::fromArray($draft);
+
+            $this->form->fillFromImport($importedRecipe);
+            $this->importedFrom = $importedRecipe->source;
+        }
+    }
+
     public function save(CreateRecipe $createRecipe): void
     {
         $recipe = $this->form->store($createRecipe);
 
         $this->savedRecipeSlug = $recipe->slug;
+        $this->importedFrom = null;
     }
 
     public function render(): View

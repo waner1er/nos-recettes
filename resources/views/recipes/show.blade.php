@@ -25,11 +25,6 @@
                     @endif
                 </div>
                 <h1 class="display-title m-0 max-w-[900px] text-[clamp(42px,6vw,84px)] leading-[0.92]">{{ $recipe->title }}</h1>
-                @if ($recipe->found_by || $recipe->source)
-                    <p class="m-0 max-w-[600px] font-hand text-[21px] leading-[1.9]">
-                        trouvée{{ $recipe->found_by ? ' par '.$recipe->found_by : '' }}{{ $recipe->source ? ' dans '.$recipe->source : '' }}
-                    </p>
-                @endif
                 @if ($canEdit)
                     <a href="{{ route('recipes.edit', $recipe) }}" class="btn-line min-h-[50px] self-start">
                         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>

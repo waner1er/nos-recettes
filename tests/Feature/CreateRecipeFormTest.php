@@ -22,8 +22,6 @@ test('a family member can file a new recipe', function () {
         ->set('form.difficulty', 'medium')
         ->set('form.duration', '1 h 15')
         ->set('form.servings', 6)
-        ->set('form.foundBy', 'Léa')
-        ->set('form.source', 'le carnet de Mamie')
         ->set('form.ingredients', "250 g de farine\n\n4 œufs\n")
         ->set('form.steps', "Verse la farine\nAjoute les œufs")
         ->call('save')
@@ -38,7 +36,6 @@ test('a family member can file a new recipe', function () {
         ->slug->toBe('crepes-au-chocolat')
         ->duration_minutes->toBe(75)
         ->servings->toBe(6)
-        ->found_by->toBe('Léa')
         ->and($recipe->isPublished())->toBeTrue()
         ->and($recipe->ingredients->map->only(['position', 'quantity', 'unit', 'name'])->all())->toBe([
             ['position' => 1, 'quantity' => 250.0, 'unit' => 'g', 'name' => 'de farine'],
