@@ -28,4 +28,16 @@ return [
 
     'pages_branch' => env('SITE_PAGES_BRANCH', 'gh-pages'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Publication depuis le site local
+    |--------------------------------------------------------------------------
+    |
+    | Le bouton « Publier » lance site:publish depuis le serveur web, dont le PATH
+    | est minimal. Dossiers à ajouter pour qu'il trouve npm et node (nvm, par exemple).
+    |
+    */
+
+    'publish_path' => env('SITE_PUBLISH_PATH', ''),
+
 ];

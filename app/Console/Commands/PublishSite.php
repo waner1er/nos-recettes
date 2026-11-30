@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\StartSitePublication;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -46,7 +47,7 @@ class PublishSite extends Command
             return self::FAILURE;
         }
 
-        $this->components->info('Site publié. GitHub Pages le met en ligne d\'ici une minute : '.$this->pagesUrl($repository));
+        $this->components->info('Site publié. GitHub Pages le met en ligne d\'ici une minute : '.StartSitePublication::pagesUrl($repository));
 
         return self::SUCCESS;
     }
@@ -143,17 +144,5 @@ class PublishSite extends Command
         }
 
         return $result;
-    }
-
-    /**
-     * git@github.com:compte/depot.git → https://compte.github.io/depot/
-     */
-    private function pagesUrl(string $repository): string
-    {
-        if (! preg_match('#github\.com[:/]([^/]+)/(.+?)(?:\.git)?$#', $repository, $matches)) {
-            return $repository;
-        }
-
-        return sprintf('https://%s.github.io/%s/', strtolower($matches[1]), $matches[2]);
     }
 }

@@ -13,6 +13,10 @@
         @vite(['resources/css/site.css', 'resources/js/site.js'])
     </head>
     <body class="min-h-screen">
+        @if (auth()->check() && ! config('site.static_export'))
+            <livewire:publish-site-button />
+        @endif
+
         {{ $slot }}
     </body>
 </html>

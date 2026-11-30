@@ -48,7 +48,6 @@ class Create extends Component
         try {
             $recipe = $this->form->store($createRecipe);
         } catch (ValidationException $exception) {
-            // Le bouton « Ranger » est en bas : on remonte jusqu'à l'encadré qui liste ce qui manque.
             $this->dispatch('recipe-form-invalid');
 
             throw $exception;
