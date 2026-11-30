@@ -24,7 +24,11 @@
                         <span class="inline-block -rotate-4 border-2 border-ink bg-rose px-2.5 py-0.75">Coup de cœur</span>
                     @endif
                 </div>
-                <h1 class="display-title m-0 max-w-[900px] text-[clamp(42px,6vw,84px)] leading-[0.92]">{{ $recipe->title }}</h1>
+                <h1 class="display-title m-0 max-w-[900px] text-[clamp(34px,6vw,84px)] leading-[0.92] text-balance">{{ $recipe->title }}</h1>
+                @if ($recipe->image_url)
+                    {{-- Sur ordinateur la photo est collée dans l'en-tête ; sur téléphone elle vient sous le titre. --}}
+                    <img src="{{ $recipe->image_url }}" alt="" class="aspect-[4/3] w-full max-w-[460px] -rotate-1 border-2 border-ink object-cover md:hidden">
+                @endif
                 @if ($canEdit)
                     <a href="{{ route('recipes.edit', $recipe) }}" class="btn-line min-h-[50px] self-start">
                         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
@@ -76,9 +80,9 @@
                 <ul class="m-0 flex list-none flex-col p-0">
                     @foreach ($ingredients as ['ingredient' => $ingredient, 'step' => $roundingStep])
                         <li class="border-b-2 border-dashed border-ink">
-                            <label class="ingredient flex min-h-[60px] cursor-pointer items-center gap-4 px-2 py-1.5 transition-colors hover:bg-jaune">
+                            <label class="ingredient flex min-h-[60px] cursor-pointer items-center gap-4 px-2 py-1.5 transition-colors hover:bg-jaune max-sm:gap-3 max-sm:px-1">
                                 <input type="checkbox" data-ingredient-check class="m-0 size-7 shrink-0 accent-ink">
-                                <span class="min-w-[86px] font-mono text-lg font-bold" @if ($roundingStep !== null) data-quantity="{{ $ingredient->quantity }}" data-step="{{ $roundingStep }}" data-unit="{{ $ingredient->unit }}" @endif>{{ $ingredient->quantityLabel() }}</span>
+                                <span class="min-w-[86px] shrink-0 font-mono text-lg font-bold max-sm:min-w-[68px]" @if ($roundingStep !== null) data-quantity="{{ $ingredient->quantity }}" data-step="{{ $roundingStep }}" data-unit="{{ $ingredient->unit }}" @endif>{{ $ingredient->quantityLabel() }}</span>
                                 <span class="ingredient-name text-xl decoration-2">{{ $ingredient->name }}</span>
                             </label>
                         </li>
@@ -102,14 +106,14 @@
 
                 <ol class="m-0 flex list-none flex-col p-0">
                     @foreach ($recipe->steps as $step)
-                        <li class="step flex items-start gap-5.5 border-b-2 border-dashed border-ink py-5.5" data-recipe-step>
-                            <span aria-hidden="true" class="step-number w-16 shrink-0 font-display text-[54px] leading-[0.9] font-black font-stretch-120% text-riso">{{ $loop->iteration }}</span>
-                            <span aria-hidden="true" class="step-check mr-2 size-14 shrink-0 -rotate-6 items-center justify-center bg-ink text-jaune">
+                        <li class="step flex items-start gap-5.5 border-b-2 border-dashed border-ink py-5.5 max-sm:gap-3.5" data-recipe-step>
+                            <span aria-hidden="true" class="step-number w-16 shrink-0 font-display text-[54px] leading-[0.9] font-black font-stretch-120% text-riso max-sm:w-10 max-sm:text-[40px]">{{ $loop->iteration }}</span>
+                            <span aria-hidden="true" class="step-check mr-2 size-14 shrink-0 -rotate-6 items-center justify-center bg-ink text-jaune max-sm:mr-0 max-sm:size-10">
                                 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="m5 12 5 5 9-10"/></svg>
                             </span>
 
                             <div class="flex min-w-0 grow flex-col gap-3">
-                                <p class="m-0 text-[21px] leading-normal">
+                                <p class="m-0 text-[21px] leading-normal max-sm:text-[19px]">
                                     <span class="sr-only">Étape {{ $loop->iteration }}<span class="step-done-label">, terminée</span> : </span>
                                     <span class="step-text">{{ $step->text }}</span>
                                 </p>

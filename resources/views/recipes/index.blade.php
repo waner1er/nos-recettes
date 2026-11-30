@@ -22,8 +22,8 @@
                 class="absolute top-[270px] right-[70px] hidden size-[120px] rounded-full bg-jaune mix-blend-multiply md:block">
             </div>
 
-            <div class="relative mx-auto flex max-w-[1200px] flex-col gap-7 px-4 pt-16 pb-14 sm:px-7">
-                <h1 class="display-title m-0 text-[clamp(60px,9.5vw,136px)] leading-[0.86]">La Boîte<br>à Recettes</h1>
+            <div class="relative mx-auto flex max-w-[1200px] flex-col gap-7 px-4 pt-10 pb-10 sm:px-7 sm:pt-16 sm:pb-14">
+                <h1 class="display-title m-0 text-[min(calc((100vw-32px)/7),60px)] sm:text-[clamp(60px,9.5vw,136px)] leading-[0.86]">La Boîte<br>à Recettes</h1>
                 <p class="m-0 max-w-[560px] font-hand text-2xl leading-[1.7]">les recettes qu'on trouve, on les garde
                     ici</p>
                 @unless ($isStaticExport)
@@ -70,7 +70,7 @@
 
             <div class="flex flex-col">
                 <div role="group" aria-label="Catégories"
-                    class="flex flex-wrap items-end gap-1.5 border-b-2 border-ink pl-2">
+                    class="flex flex-wrap items-end gap-2 sm:gap-1.5 sm:border-b-2 sm:border-ink sm:pl-2">
                     @foreach ($tabs as $tab)
                         <button type="button" data-category-tab="{{ $tab['slug'] }}"
                             aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
@@ -98,16 +98,16 @@
                             <li class="flex items-center border-b-2 border-ink" data-recipe data-search="{{ $searchKey }}"
                                 data-category="{{ $recipe->category->slug }}">
                                 <a href="{{ route('recipes.show', $recipe) }}"
-                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune">
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
                                     <span aria-hidden="true"
-                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso">{{ $number }}</span>
+                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:text-[30px]">{{ $number }}</span>
 
-                                    <x-site.thumbnail :recipe="$recipe" />
+                                    <x-site.thumbnail :recipe="$recipe" class="max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:size-20" />
 
-                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5">
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 max-sm:col-start-2">
                                         <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
                                             <h3
-                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112%">
+                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112% text-balance max-sm:text-[24px]">
                                                 {{ $recipe->title }}</h3>
                                             @if ($recipe->is_favorite)
                                                 <span class="sticker -rotate-4 bg-rose">Coup de cœur</span>
@@ -116,19 +116,19 @@
                                     </span>
 
                                     <span
-                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase">
+                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase max-sm:col-start-2 max-sm:min-w-0 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:pt-1 max-sm:text-[13px]">
                                         <span
                                             class="border-2 border-ink bg-white px-2.5 py-0.5">{{ $recipe->category->name }}</span>
-                                        <span class="inline-flex items-center gap-3">
+                                        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
                                             @if ($recipe->duration_label)
-                                                <span>{{ $recipe->duration_label }}</span>
-                                                <span aria-hidden="true">·</span>
+                                                <span class="whitespace-nowrap">{{ $recipe->duration_label }}</span>
+                                                <span aria-hidden="true" class="max-sm:hidden">·</span>
                                             @endif
                                             <x-site.difficulty :difficulty="$recipe->difficulty" />
                                         </span>
                                     </span>
 
-                                    <svg class="transition-transform group-hover:translate-x-1.5" aria-hidden="true"
+                                    <svg class="transition-transform group-hover:translate-x-1.5 max-sm:hidden" aria-hidden="true"
                                         width="34" height="34" viewBox="0 0 24 24" fill="none"
                                         stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
                                         <path d="M4 12h15M13 6l6 6-6 6" />
