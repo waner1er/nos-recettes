@@ -134,7 +134,9 @@ test('invalid changes are refused', function () {
         ->set('form.title', '')
         ->set('form.duration', 'un moment')
         ->call('save')
-        ->assertHasErrors(['form.title' => 'required', 'form.duration']);
+        ->assertHasErrors(['form.title' => 'required', 'form.duration'])
+        ->assertSee('Il manque 2 choses sur la fiche')
+        ->assertDispatched('recipe-form-invalid');
 
     expect($recipe->refresh()->title)->toBe('Crêpes');
 });
@@ -146,4 +148,22 @@ test('the edit link is shown to family members only', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('recipes.show', $recipe))
         ->assertSee(route('recipes.edit', $recipe));
+});
+
+test('a recipe being edited is not flagged as a copy of itself', function () {
+    $recipe = recipeWithContents();
+
+    Livewire::actingAs(User::factory()->create())
+        ->test(Edit::class, ['recipe' => $recipe])
+        ->assertDontSee('Attention, cette recette semble déjà exister');
+});
+
+test('renaming a recipe like another one raises the alert', function () {
+    $recipe = recipeWithContents();
+    Recipe::factory()->create(['title' => 'Gaufres au sucre']);
+
+    Livewire::actingAs(User::factory()->create())
+        ->test(Edit::class, ['recipe' => $recipe])
+        ->set('form.title', 'Gaufres au sucre glace')
+        ->assertSee('Attention, cette recette semble déjà exister');
 });

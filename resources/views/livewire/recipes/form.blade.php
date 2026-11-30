@@ -1,5 +1,16 @@
 @php
     $inputClass = 'box-border border-2 border-ink bg-white px-4 text-ink';
+    // Champ du formulaire → élément de la page, pour les liens de l'encadré d'erreurs.
+    $fieldAnchors = [
+        'form.title' => 'nom',
+        'form.categoryId' => 'moment',
+        'form.difficulty' => 'niveau',
+        'form.duration' => 'temps',
+        'form.servings' => 'pers',
+        'form.ingredients' => 'ingr',
+        'form.steps' => 'etapes',
+        'form.photo' => 'photo',
+    ];
     $describedBy = fn (string $field, ?string $help = null): string => trim(($help ?? '').' '.($errors->has($field) ? "{$field}-erreur" : ''));
 @endphp
 
@@ -31,7 +42,29 @@
             wire:submit="save"
             novalidate
             class="fiche-bristol flex flex-col gap-7.5 px-5 pt-7 pb-9 sm:pr-8 sm:pl-24"
+            x-data
+            x-on:recipe-form-invalid.window="requestAnimationFrame(() => {
+                const summary = $el.querySelector('[data-form-errors]');
+                summary?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+                summary?.focus({ preventScroll: true });
+            })"
         >
+            @if ($errors->any())
+                <div role="alert" tabindex="-1" data-form-errors class="flex scroll-mt-6 flex-col gap-3 border-2 border-ink bg-rose px-5 py-4.5 text-ink focus:outline-none">
+                    <p class="m-0 flex items-center gap-3 font-display text-[24px] leading-tight font-extrabold font-stretch-112%">
+                        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" class="shrink-0"><path d="M12 3 2 21h20zM12 10v5M12 18v.5"/></svg>
+                        {{ $errors->count() === 1 ? 'Il manque une chose sur la fiche' : 'Il manque '.$errors->count().' choses sur la fiche' }}
+                    </p>
+                    <ul class="m-0 flex list-none flex-col gap-1.5 p-0 text-[19px] font-bold">
+                        @foreach ($errors->getMessages() as $field => $messages)
+                            <li>
+                                <a href="#{{ $fieldAnchors[$field] ?? 'nom' }}" class="text-ink underline decoration-2 underline-offset-4 hover:bg-jaune">{{ $messages[0] }}</a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <div class="label-mono flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-1.5 text-[15px]">
                 <span>Fiche recette n° {{ $ficheNumber }}</span>
                 <span>Boîte à recettes · Tome 1</span>
@@ -39,11 +72,55 @@
 
             <div class="flex flex-col gap-2">
                 <label for="nom" class="text-xl font-extrabold">Le nom de la recette</label>
-                <input id="nom" type="text" wire:model="form.title" placeholder="Par exemple : crêpes au chocolat" aria-invalid="{{ $errors->has('form.title') ? 'true' : 'false' }}" aria-describedby="{{ $describedBy('form.title') }}" class="{{ $inputClass }} h-[62px] font-display text-[26px] font-bold font-stretch-110%">
+                <input id="nom" type="text" wire:model.live.blur="form.title" placeholder="Par exemple : crêpes au chocolat" aria-invalid="{{ $errors->has('form.title') ? 'true' : 'false' }}" aria-describedby="{{ $describedBy('form.title') }}" class="{{ $inputClass }} h-[62px] font-display text-[26px] font-bold font-stretch-110%">
                 <x-site.field-error for="form.title" />
+
+                @php($similarRecipes = $isEditing && $form->title === $form->recipe?->title ? collect() : $form->similarRecipes())
+                @if ($similarRecipes->isNotEmpty())
+                    {{-- Nouvelle liste de fiches proches → nouvel élément (wire:key), donc la modale se rouvre ; sinon elle reste fermée. --}}
+                    @php($similarKey = $similarRecipes->pluck('id')->implode('-'))
+                    <dialog
+                        wire:key="similar-{{ $similarKey }}"
+                        wire:ignore
+                        data-similar-recipes
+                        aria-labelledby="similar-title"
+                        x-data="{ key: '{{ $similarKey }}' }"
+                        x-init="if (! (window.dismissedSimilarRecipes ?? []).includes(key)) { $el.showModal() }"
+                        x-on:close="window.dismissedSimilarRecipes = [...(window.dismissedSimilarRecipes ?? []), key]"
+                        x-on:click="if ($event.target === $el) { $el.close() }"
+                        class="m-auto w-[calc(100%-32px)] max-w-[560px] border-2 border-ink bg-white p-0 text-ink backdrop:bg-ink/60"
+                    >
+                        <div class="flex flex-col gap-5 p-7">
+                            <div class="flex flex-col gap-2">
+                                <h2 id="similar-title" class="m-0 flex items-start gap-3 font-display text-[28px] leading-[1.1] font-extrabold font-stretch-112%">
+                                    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" class="mt-0.5 shrink-0"><path d="M12 3 2 21h20zM12 10v5M12 18v.5"/></svg>
+                                    Attention, cette recette semble déjà exister
+                                </h2>
+                                <p class="m-0 font-hand text-[19px] leading-[1.8]">{{ $similarRecipes->count() === 1 ? 'il y a déjà une fiche qui lui ressemble :' : 'il y a déjà des fiches qui lui ressemblent :' }}</p>
+                            </div>
+
+                            <ul class="m-0 flex list-none flex-col p-0">
+                                @foreach ($similarRecipes as $similarRecipe)
+                                    <li class="border-b-2 border-dashed border-ink first:border-t-2">
+                                        <a href="{{ route('recipes.show', $similarRecipe) }}" target="_blank" rel="noopener" class="flex min-h-14 items-center justify-between gap-4 px-2 py-2.5 text-xl font-extrabold text-ink no-underline transition-colors hover:bg-jaune">
+                                            {{ $similarRecipe->title }}
+                                            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" class="shrink-0"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>
+                                            <span class="sr-only">(s'ouvre dans un nouvel onglet)</span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+
+                            <div class="flex flex-wrap justify-end gap-3">
+                                <button type="button" x-on:click="$root.close()" autofocus class="btn-line min-h-[54px]">C'est une autre, je continue</button>
+                                <a href="{{ $isEditing && $form->recipe ? route('recipes.show', $form->recipe) : route('home') }}" class="btn-ink min-h-[54px]">{{ $isEditing ? 'Annuler les changements' : 'Annuler, on l\'a déjà' }}</a>
+                            </div>
+                        </div>
+                    </dialog>
+                @endif
             </div>
 
-            <fieldset class="m-0 flex flex-col border-0 p-0">
+            <fieldset id="moment" class="m-0 flex flex-col border-0 p-0">
                 <legend class="mb-2.5 p-0 text-xl font-extrabold">C'est pour quand ?</legend>
                 <div class="flex flex-wrap gap-2.5">
                     @foreach ($categories as $category)
@@ -55,7 +132,7 @@
                 <div class="mt-2"><x-site.field-error for="form.categoryId" /></div>
             </fieldset>
 
-            <fieldset class="m-0 flex flex-col border-0 p-0">
+            <fieldset id="niveau" class="m-0 flex flex-col border-0 p-0">
                 <legend class="mb-2.5 p-0 text-xl font-extrabold">C'est difficile ?</legend>
                 <div class="flex flex-wrap gap-2.5">
                     @foreach ($difficulties as $difficulty)

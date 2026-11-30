@@ -74,7 +74,10 @@ test('missing fields are reported under each field', function () {
             'form.ingredients' => 'required',
             'form.steps' => 'required',
         ])
-        ->assertSee('Il manque le nom de la recette.');
+        ->assertSee('Il manque le nom de la recette.')
+        ->assertSee('Il manque 6 choses sur la fiche')
+        ->assertSeeHtml('href="#moment"')
+        ->assertDispatched('recipe-form-invalid');
 
     $this->assertDatabaseEmpty('recipes');
 });
@@ -92,3 +95,35 @@ test('invalid values are refused', function (string $field, mixed $value) {
     'too many servings' => ['servings', 21],
     'not a photo' => fn () => ['photo', UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')],
 ]);
+
+test('a recipe that looks like one already in the box is flagged, then can still be filed', function () {
+    $category = Category::factory()->create();
+    $existing = Recipe::factory()->for($category)->create(['title' => 'Cookies aux pépites de chocolat et fleur de sel']);
+    Recipe::factory()->for($category)->create(['title' => 'Pâtes à la sicilienne']);
+
+    Livewire::actingAs(User::factory()->create())
+        ->test(Create::class)
+        ->set('form.title', 'Cookies moelleux aux pépites de chocolat')
+        ->assertSee('Attention, cette recette semble déjà exister')
+        ->assertSeeHtml('<dialog')
+        ->assertSee($existing->title)
+        ->assertSee(route('recipes.show', $existing))
+        ->assertDontSee('Pâtes à la sicilienne')
+        ->set('form.categoryId', $category->id)
+        ->set('form.duration', '20 min')
+        ->set('form.ingredients', '250 g de farine')
+        ->set('form.steps', 'Mélange tout')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Recipe::count())->toBe(3);
+});
+
+test('a recipe with a new name raises no alert', function () {
+    Recipe::factory()->create(['title' => 'Cookies aux pépites de chocolat']);
+
+    Livewire::actingAs(User::factory()->create())
+        ->test(Create::class)
+        ->set('form.title', 'Lasagnes aux épinards')
+        ->assertDontSee('Attention, cette recette semble déjà exister');
+});

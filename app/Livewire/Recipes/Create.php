@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Recipe;
 use App\Support\RecipeImport\ImportedRecipe;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -44,7 +45,14 @@ class Create extends Component
 
     public function save(CreateRecipe $createRecipe): void
     {
-        $recipe = $this->form->store($createRecipe);
+        try {
+            $recipe = $this->form->store($createRecipe);
+        } catch (ValidationException $exception) {
+            // Le bouton « Ranger » est en bas : on remonte jusqu'à l'encadré qui liste ce qui manque.
+            $this->dispatch('recipe-form-invalid');
+
+            throw $exception;
+        }
 
         $this->savedRecipeSlug = $recipe->slug;
         $this->importedFrom = null;

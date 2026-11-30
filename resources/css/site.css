@@ -71,6 +71,13 @@
         color: var(--color-hint);
     }
 
+    /* Champ refusé à l'enregistrement : cerclé de rose, comme son message. */
+    input[aria-invalid='true'],
+    textarea[aria-invalid='true'] {
+        outline: 3px solid var(--color-rose);
+        outline-offset: 0;
+    }
+
     a:focus-visible,
     button:focus-visible,
     input:focus-visible,

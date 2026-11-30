@@ -8,6 +8,7 @@ use App\Livewire\Forms\RecipeForm;
 use App\Models\Category;
 use App\Models\Recipe;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -28,7 +29,14 @@ class Edit extends Component
 
     public function save(UpdateRecipe $updateRecipe): void
     {
-        $recipe = $this->form->update($updateRecipe);
+        try {
+            $recipe = $this->form->update($updateRecipe);
+        } catch (ValidationException $exception) {
+            // Le bouton « Ranger » est en bas : on remonte jusqu'à l'encadré qui liste ce qui manque.
+            $this->dispatch('recipe-form-invalid');
+
+            throw $exception;
+        }
 
         $this->savedRecipeSlug = $recipe->slug;
     }

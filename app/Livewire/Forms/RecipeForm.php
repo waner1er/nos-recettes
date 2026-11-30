@@ -13,6 +13,7 @@ use App\Models\Step;
 use App\Support\Duration;
 use App\Support\RecipeImport\ImportedRecipe;
 use Closure;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -115,6 +116,55 @@ class RecipeForm extends Form
         return Category::query()->ordered()->get()
             ->first(fn (Category $category): bool => $words->contains(rtrim($normalize($category->name), 's')))
             ?->id;
+    }
+
+    /**
+     * Recettes déjà rangées dont le nom ressemble à celui en cours de saisie, pour prévenir
+     * d'un doublon sans l'interdire. Hors la recette qu'on modifie, trois au plus.
+     *
+     * @return Collection<int, Recipe>
+     */
+    public function similarRecipes(): Collection
+    {
+        $words = self::titleWords($this->title);
+
+        if ($words === []) {
+            return new Collection;
+        }
+
+        return Recipe::query()
+            ->when($this->recipe !== null, fn ($query) => $query->whereKeyNot($this->recipe?->getKey()))
+            ->get(['id', 'title', 'slug'])
+            ->filter(function (Recipe $recipe) use ($words): bool {
+                $otherWords = self::titleWords($recipe->title);
+                $shared = count(array_intersect($words, $otherWords));
+                $shortest = min(count($words), count($otherWords));
+
+                // Même nom, nom d'un seul mot contenu dans l'autre, ou au moins la moitié des mots en commun (2 minimum).
+                return $words === $otherWords
+                    || ($shortest === 1 && $shared === 1)
+                    || ($shared >= 2 && $shared / max(1, $shortest) >= 0.5);
+            })
+            ->take(3)
+            ->values();
+    }
+
+    /**
+     * Mots qui comptent dans un nom de recette : sans accents, majuscules, petits mots
+     * ni pluriel (« Les Crêpes au chocolat » → crepe, chocolat).
+     *
+     * @return list<string>
+     */
+    private static function titleWords(string $title): array
+    {
+        $smallWords = ['les', 'des', 'aux', 'une', 'pour', 'avec', 'sans', 'sur', 'facile', 'maison', 'recette', 'meilleure', 'meilleur'];
+
+        return array_values(collect(explode('-', Str::slug($title)))
+            ->filter(fn (string $word): bool => mb_strlen($word) > 2 && ! in_array($word, $smallWords, true))
+            ->map(fn (string $word): string => mb_strlen($word) > 3 ? rtrim($word, 'sx') : $word)
+            ->unique()
+            ->sort()
+            ->all());
     }
 
     /**
