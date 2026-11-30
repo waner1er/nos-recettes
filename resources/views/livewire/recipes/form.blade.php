@@ -24,16 +24,7 @@
         </div>
 
         <div role="status">
-            @if ($savedRecipeSlug)
-                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-2 border-ink bg-white px-6 py-5.5">
-                    <span class="inline-block -rotate-5 border-4 border-ink bg-rose px-5 py-2.5 font-display text-[34px] leading-none font-black font-stretch-125% uppercase">{{ $isEditing ? 'Corrigée !' : 'Rangée !' }}</span>
-                    <span class="flex-[1_1_240px] text-xl font-bold">{{ $isEditing ? 'La fiche est à jour.' : 'La recette est dans la boîte. Bravo les chefs.' }}</span>
-                    <div class="flex flex-wrap gap-3">
-                        <a href="{{ route('recipes.show', $savedRecipeSlug) }}" class="btn-line min-h-[54px]">Voir la fiche</a>
-                        <a href="{{ route('home') }}" class="btn-ink min-h-[54px] px-5.5">Voir le sommaire</a>
-                    </div>
-                </div>
-            @elseif ($importedFrom ?? null)
+            @if ($importedFrom ?? null)
                 <x-site.status :message="'Recette importée depuis '.$importedFrom.'. Relis les quantités et les étapes, puis choisis quand on la mange.'" class="break-words" />
             @endif
         </div>

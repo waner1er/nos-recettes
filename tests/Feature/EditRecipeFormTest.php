@@ -57,7 +57,7 @@ test('a family member can update a recipe', function () {
         ->set('form.steps', "Verse la farine\nFais cuire à la poêle\nRégale-toi")
         ->call('save')
         ->assertHasNoErrors()
-        ->assertSee('Corrigée !');
+        ->assertRedirect(route('recipes.show', $recipe));
 
     $recipe->refresh();
 

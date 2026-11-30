@@ -20,8 +20,6 @@ class Edit extends Component
 
     public RecipeForm $form;
 
-    public ?string $savedRecipeSlug = null;
-
     public function mount(Recipe $recipe): void
     {
         $this->form->fillFromRecipe($recipe);
@@ -38,7 +36,9 @@ class Edit extends Component
             throw $exception;
         }
 
-        $this->savedRecipeSlug = $recipe->slug;
+        session()->flash('recipe-saved', 'updated');
+
+        $this->redirectRoute('recipes.show', ['recipe' => $recipe]);
     }
 
     public function render(): View

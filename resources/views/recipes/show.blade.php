@@ -17,6 +17,13 @@
             @endif
 
             <div class="relative mx-auto flex max-w-[1200px] flex-col gap-5.5 px-4 py-12 sm:px-7">
+                @if (in_array(session('recipe-saved'), ['created', 'updated'], true))
+                    @php($wasCreated = session('recipe-saved') === 'created')
+                    <div role="status" class="flex flex-wrap items-center gap-x-5 gap-y-3 self-start border-2 border-ink bg-white px-5 py-4">
+                        <span class="inline-block -rotate-5 border-4 border-ink bg-rose px-4 py-2 font-display text-[28px] leading-none font-black font-stretch-125% uppercase">{{ $wasCreated ? 'Rangée !' : 'Corrigée !' }}</span>
+                        <span class="text-xl font-bold">{{ $wasCreated ? 'La recette est dans la boîte. Bravo les chefs.' : 'La fiche est à jour.' }}</span>
+                    </div>
+                @endif
                 <div class="label-mono flex flex-wrap items-center gap-x-4 gap-y-3 text-[15px]">
                     <span class="font-display text-[40px] font-black font-stretch-120% tracking-normal text-riso">{{ $number }}</span>
                     <span class="border-2 border-ink bg-white px-2.5 py-0.5">{{ $recipe->category->name }}</span>

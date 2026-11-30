@@ -91,6 +91,8 @@ class Ingredient extends Model
     /**
      * Pas d'arrondi appliqué quand on recalcule la quantité pour un autre nombre
      * de portions (grammes à 5 près, œufs à l'unité…). Null : quantité fixe.
+     * Les petites quantités en grammes (levure, sel) s'arrondissent au gramme, voire
+     * au dixième : arrondir 1 g de levure à 5 g ruinerait la recette.
      */
     public function roundingStep(): ?float
     {
@@ -99,7 +101,11 @@ class Ingredient extends Model
         }
 
         return match ($this->unit) {
-            'g', 'ml' => 5.0,
+            'g', 'ml' => match (true) {
+                $this->quantity < 1 => 0.1,
+                $this->quantity < 50 || fmod($this->quantity, 5.0) !== 0.0 => 1.0,
+                default => 5.0,
+            },
             'kg', 'l' => 0.1,
             default => fmod($this->quantity, 1.0) === 0.0 ? 1.0 : 0.5,
         };

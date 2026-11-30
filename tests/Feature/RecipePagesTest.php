@@ -133,3 +133,16 @@ test('a guest cannot delete a recipe', function () {
 
     expect($recipe->fresh())->not->toBeNull();
 });
+
+test('the recipe card confirms a recipe that was just filed or updated', function (string $saved, string $expected) {
+    $recipe = Recipe::factory()->create();
+
+    $this->get(route('recipes.show', $recipe))->assertDontSee($expected);
+
+    $this->withSession(['recipe-saved' => $saved])
+        ->get(route('recipes.show', $recipe))
+        ->assertSee($expected);
+})->with([
+    'filed' => ['created', 'Rangée !'],
+    'updated' => ['updated', 'Corrigée !'],
+]);

@@ -24,8 +24,6 @@ class Create extends Component
 
     public RecipeForm $form;
 
-    public ?string $savedRecipeSlug = null;
-
     /**
      * D'où vient la recette importée (adresse, nom de fichier), pour le bandeau de relecture.
      */
@@ -53,8 +51,9 @@ class Create extends Component
             throw $exception;
         }
 
-        $this->savedRecipeSlug = $recipe->slug;
-        $this->importedFrom = null;
+        session()->flash('recipe-saved', 'created');
+
+        $this->redirectRoute('recipes.show', ['recipe' => $recipe]);
     }
 
     public function render(): View

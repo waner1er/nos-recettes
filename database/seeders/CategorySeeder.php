@@ -12,7 +12,7 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
-        collect(['Petit-déj', 'Plats', 'Desserts', 'Goûters'])
+        collect(['Petit-déj', 'Plats', 'Desserts', 'Goûters', 'Bases'])
             ->each(fn (string $name, int $position) => Category::firstOrCreate(
                 ['name' => $name],
                 ['sort_order' => $position],

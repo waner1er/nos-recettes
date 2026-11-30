@@ -26,8 +26,7 @@ test('a family member can file a new recipe', function () {
         ->set('form.steps', "Verse la farine\nAjoute les œufs")
         ->call('save')
         ->assertHasNoErrors()
-        ->assertSee('Rangée !')
-        ->assertSet('form.title', '');
+        ->assertRedirect(route('recipes.show', 'crepes-au-chocolat'));
 
     $recipe = Recipe::sole();
 
