@@ -27,6 +27,8 @@ test('quantities are rounded per unit when servings change', function (?float $q
     'grams that are not a multiple of 5 round to 1' => [387, 'g', 1.0],
     'less than a gram rounds to a tenth' => [0.5, 'g', 0.1],
     'pieces round to 1' => [4, null, 1.0],
+    'half a spoon rounds to a half' => [0.5, 'c. à café', 0.5],
+    'a quarter spoon rounds to a quarter' => [0.25, 'c. à café', 0.25],
     'centilitres round to 1' => [50, 'cl', 1.0],
     'halves stay halves' => [0.5, null, 0.5],
     'a pinch never changes' => [1, 'pincée', null],

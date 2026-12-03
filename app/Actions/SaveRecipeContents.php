@@ -4,19 +4,23 @@ namespace App\Actions;
 
 use App\Models\Ingredient;
 use App\Models\Recipe;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Écrit les ingrédients et les étapes d'une recette à partir de la saisie,
- * en remplaçant ceux qui existaient déjà.
+ * en remplaçant ceux qui existaient déjà. Les illustrations d'étapes qui ne servent plus
+ * sont effacées du disque.
  */
 class SaveRecipeContents
 {
     /**
      * @param  list<string>  $ingredientLines  Un ingrédient par ligne (« 250 g de farine »).
-     * @param  list<string|array{text: string, needs_adult?: bool}>  $steps  Étapes dans l'ordre.
+     * @param  list<string|array{text: string, needs_adult?: bool, image_path?: string|null}>  $steps  Étapes dans l'ordre.
      */
     public function save(Recipe $recipe, array $ingredientLines, array $steps): void
     {
+        $previousImagePaths = $recipe->steps()->whereNotNull('image_path')->pluck('image_path');
+
         $recipe->ingredients()->delete();
         $recipe->steps()->delete();
 
@@ -42,8 +46,13 @@ class SaveRecipeContents
                     'position' => $index + 1,
                     'text' => $step['text'],
                     'needs_adult' => $step['needs_adult'] ?? false,
+                    'image_path' => $step['image_path'] ?? null,
                 ])
                 ->all(),
         );
+
+        $keptImagePaths = $recipe->steps()->whereNotNull('image_path')->pluck('image_path');
+
+        Storage::disk('public')->delete($previousImagePaths->diff($keptImagePaths)->values()->all());
     }
 }

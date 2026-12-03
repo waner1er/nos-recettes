@@ -7,9 +7,11 @@ use App\Support\RecipeImport\HtmlRecipeExtractor;
 use App\Support\RecipeImport\ImportedRecipe;
 use App\Support\RecipeImport\JsonLdRecipeExtractor;
 use App\Support\RecipeImport\PlainTextRecipeParser;
+use App\Support\RecipeImport\WrappedLines;
 use DOMXPath;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
@@ -28,6 +30,11 @@ class ImportRecipe
      * Dossier où sont rangées les photos téléchargées, sur le disque "public".
      */
     public const string IMAGE_DIRECTORY = 'recipes/imports';
+
+    /**
+     * Dossier où sont gardées les photos des pages lues, pour y découper les images des étapes.
+     */
+    public const string PAGE_DIRECTORY = 'recipes/imports/pages';
 
     private const int MAX_PAGE_BYTES = 3 * 1024 * 1024;
 
@@ -145,6 +152,26 @@ class ImportRecipe
         return $this->finish($this->plainTextParser->parse($text), source: 'un texte collé');
     }
 
+    /**
+     * Un fichier, ou les photos des pages d'une même recette, lues dans l'ordre.
+     *
+     * @param  list<UploadedFile>  $files
+     */
+    public function fromFiles(array $files): ImportedRecipe
+    {
+        if (count($files) === 1) {
+            return $this->fromFile($files[0]);
+        }
+
+        foreach ($files as $file) {
+            if (! str_starts_with((string) $file->getMimeType(), 'image/')) {
+                $this->fail("Pour plusieurs fichiers à la fois, envoie seulement les photos des pages d'une même recette.");
+            }
+        }
+
+        return $this->fromPhotos($files);
+    }
+
     public function fromFile(UploadedFile $file): ImportedRecipe
     {
         $mimeType = (string) $file->getMimeType();
@@ -156,13 +183,65 @@ class ImportRecipe
             return $this->fromHtml($html, source: $source, baseUrl: $this->savedPageUrl($html));
         }
 
-        $text = match (true) {
-            $mimeType === 'application/pdf' => $this->pdfText($file),
-            str_starts_with($mimeType, 'image/') => $this->photoText($file),
-            default => $this->fail('Ce fichier ne se lit pas : envoie une page enregistrée (.html), un PDF ou une photo.'),
-        };
+        if (str_starts_with($mimeType, 'image/')) {
+            return $this->fromPhotos([$file]);
+        }
 
-        return $this->finish($this->plainTextParser->parse($text), source: $source);
+        if ($mimeType !== 'application/pdf') {
+            $this->fail('Ce fichier ne se lit pas : envoie une page enregistrée (.html), un PDF ou une photo.');
+        }
+
+        return $this->finish($this->plainTextParser->parse($this->pdfText($file)), source: $source);
+    }
+
+    /**
+     * Photos des pages d'une recette (livre, magazine, carnet) : le texte de chaque page, mis bout à bout,
+     * avec les lignes coupées par la mise en page recollées. Les pages sont gardées pour que l'on
+     * puisse y découper les images des étapes dans le formulaire.
+     *
+     * @param  list<UploadedFile>  $photos
+     */
+    private function fromPhotos(array $photos): ImportedRecipe
+    {
+        $uprightPaths = [];
+
+        try {
+            $texts = [];
+
+            foreach ($photos as $index => $photo) {
+                $uprightPaths[$index] = $this->uprightCopy($photo);
+                $texts[] = $this->photoText($uprightPaths[$index] ?? (string) $photo->getRealPath());
+            }
+
+            $source = collect($photos)->map(fn (UploadedFile $photo): string => $photo->getClientOriginalName() ?: 'une photo')->implode(', ');
+            $draft = $this->finish($this->plainTextParser->parse(WrappedLines::join(implode("\n\n", $texts))), source: $source);
+
+            return $draft->with([
+                'pagePaths' => array_map(
+                    fn (UploadedFile $photo, int $index): string => $this->keepPage($uprightPaths[$index] ?? null, $photo),
+                    $photos,
+                    array_keys($photos),
+                ),
+            ]);
+        } finally {
+            foreach (array_filter($uprightPaths) as $uprightPath) {
+                @unlink($uprightPath);
+            }
+        }
+    }
+
+    /**
+     * Range la photo d'une page (remise droite si besoin) sur le disque "public".
+     */
+    private function keepPage(?string $uprightPath, UploadedFile $photo): string
+    {
+        $extension = $uprightPath !== null ? 'jpg' : (self::IMAGE_EXTENSIONS[(string) $photo->getMimeType()] ?? 'jpg');
+
+        return (string) Storage::disk('public')->putFileAs(
+            self::PAGE_DIRECTORY,
+            new File($uprightPath ?? (string) $photo->getRealPath()),
+            Str::random(40).".{$extension}",
+        );
     }
 
     /**
@@ -186,9 +265,9 @@ class ImportRecipe
     /**
      * Texte d'une photo, avec la reconnaissance de caractères Tesseract, en français.
      */
-    private function photoText(UploadedFile $file): string
+    private function photoText(string $path): string
     {
-        $result = Process::timeout(60)->run(['tesseract', $file->getRealPath(), 'stdout', '-l', 'fra']);
+        $result = Process::timeout(60)->run(['tesseract', $path, 'stdout', '-l', 'fra']);
 
         if ($result->exitCode() === 127) {
             $this->fail("La lecture des photos n'est pas installée sur cet ordinateur (il manque Tesseract).");
@@ -199,6 +278,38 @@ class ImportRecipe
         }
 
         return $result->output();
+    }
+
+    /**
+     * Les téléphones enregistrent souvent la photo couchée et notent seulement dans ses données EXIF
+     * comment la tourner. Tesseract ignore cette note et lirait la page de travers : on lui donne
+     * une copie remise droite. Null quand la photo est déjà droite.
+     */
+    private function uprightCopy(UploadedFile $file): ?string
+    {
+        if ($file->getMimeType() !== 'image/jpeg') {
+            return null;
+        }
+
+        $exif = @exif_read_data((string) $file->getRealPath());
+        $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+
+        // Angle de rotation de GD, dans le sens inverse des aiguilles d'une montre.
+        $angle = [3 => 180, 6 => 270, 8 => 90][$orientation] ?? null;
+        $image = $angle !== null ? @imagecreatefromjpeg((string) $file->getRealPath()) : false;
+
+        if ($image === false) {
+            return null;
+        }
+
+        $upright = imagerotate($image, $angle, 0);
+        $path = tempnam(sys_get_temp_dir(), 'recette-photo-');
+
+        if ($upright === false || $path === false || ! imagejpeg($upright, $path, 92)) {
+            return null;
+        }
+
+        return $path;
     }
 
     private function finish(?ImportedRecipe $draft, string $source, ?string $baseUrl = null): ImportedRecipe

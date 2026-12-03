@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Ingredient;
 use App\Models\Recipe;
+use App\Models\Tag;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +22,7 @@ class RecipeController extends Controller
     {
         $recipes = Recipe::query()
             ->published()
-            ->with('category')
+            ->with(['category', 'tags'])
             ->orderBy('id')
             ->get();
 
@@ -34,6 +35,16 @@ class RecipeController extends Controller
                 'count' => $recipes->where('category_id', $category->id)->count(),
             ]));
 
+        $themes = $recipes->flatMap(fn (Recipe $recipe) => $recipe->tags)
+            ->unique('id')
+            ->sortBy('name')
+            ->map(fn (Tag $tag): array => [
+                'slug' => $tag->slug,
+                'label' => $tag->name,
+                'count' => $recipes->filter(fn (Recipe $recipe): bool => $recipe->tags->contains('id', $tag->id))->count(),
+            ])
+            ->values();
+
         return view('recipes.index', [
             'recipes' => $recipes->values()->map(fn (Recipe $recipe, int $index): array => [
                 'recipe' => $recipe,
@@ -41,6 +52,7 @@ class RecipeController extends Controller
                 'searchKey' => Str::of($recipe->title)->ascii()->lower()->squish()->toString(),
             ]),
             'tabs' => $tabs,
+            'themes' => $themes,
         ]);
     }
 
@@ -48,7 +60,7 @@ class RecipeController extends Controller
     {
         abort_unless($recipe->isPublished(), 404);
 
-        $recipe->load(['category', 'ingredients', 'steps']);
+        $recipe->load(['category', 'ingredients', 'steps', 'tags']);
 
         return view('recipes.show', [
             'recipe' => $recipe,
@@ -62,15 +74,19 @@ class RecipeController extends Controller
 
     /**
      * Retire une fiche de la boîte (site local, membre connecté) : ses ingrédients et
-     * ses étapes partent avec elle, et sa photo est effacée du disque.
+     * ses étapes partent avec elle, et sa photo comme les images des étapes sont effacées du disque.
      */
     public function destroy(Recipe $recipe): RedirectResponse
     {
-        $recipe->delete();
+        $imagePaths = $recipe->steps()->whereNotNull('image_path')->pluck('image_path')
+            ->push($recipe->image_path)
+            ->filter()
+            ->all();
 
-        if ($recipe->image_path) {
-            Storage::disk('public')->delete($recipe->image_path);
-        }
+        $recipe->delete();
+        Tag::query()->doesntHave('recipes')->delete();
+
+        Storage::disk('public')->delete($imagePaths);
 
         return to_route('home')->with('status', "« {$recipe->title} » a été retirée de la boîte.");
     }

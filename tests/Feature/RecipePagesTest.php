@@ -4,8 +4,10 @@ use App\Models\Category;
 use App\Models\Ingredient;
 use App\Models\Recipe;
 use App\Models\Step;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 test('the summary lists published recipes only, in the order they were added', function () {
     Recipe::factory()->create(['title' => 'Les crêpes']);
@@ -146,3 +148,54 @@ test('the recipe card confirms a recipe that was just filed or updated', functio
     'filed' => ['created', 'Rangée !'],
     'updated' => ['updated', 'Corrigée !'],
 ]);
+
+test('a step image is shown on its step only, with no empty frame for the others', function () {
+    Storage::fake('public');
+    $recipe = Recipe::factory()->create();
+    $recipe->steps()->createMany([
+        ['position' => 1, 'text' => 'Coupe les tomates.'],
+        ['position' => 2, 'text' => 'Fais la pâte.', 'image_path' => 'recipes/etapes/pate.jpg'],
+    ]);
+
+    $stepsHtml = Str::between($this->get(route('recipes.show', $recipe))->getContent(), 'id="t-etapes"', 'data-all-done');
+
+    expect(substr_count($stepsHtml, '<img'))->toBe(1)
+        ->and(Str::after($stepsHtml, 'Fais la pâte.'))->toContain(Storage::disk('public')->url('recipes/etapes/pate.jpg'));
+});
+
+test('the summary offers a filter for each theme of the published recipes, with its count', function () {
+    $harryPotter = Tag::factory()->create(['name' => 'Harry Potter']);
+    $secret = Tag::factory()->create(['name' => 'Secret']);
+    Recipe::factory()->count(2)->hasAttached($harryPotter)->create();
+    Recipe::factory()->draft()->hasAttached($secret)->create();
+
+    $this->get(route('home'))
+        ->assertViewHas('themes', fn ($themes) => $themes->pluck('count', 'label')->all() === ['Harry Potter' => 2])
+        ->assertSee('data-theme-filter="harry-potter"', escape: false)
+        ->assertSee('data-themes="harry-potter"', escape: false)
+        ->assertDontSee('Secret');
+});
+
+test('a recipe card links each of its themes to the summary filter', function () {
+    $recipe = Recipe::factory()->hasAttached(Tag::factory()->state(['name' => 'Harry Potter']))->create();
+
+    $this->get(route('recipes.show', $recipe))
+        ->assertSee('href="'.route('home').'#theme-harry-potter"', escape: false)
+        ->assertSee('Harry Potter');
+});
+
+test('deleting a recipe also removes its step images and the themes it was alone in', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('recipes/etapes/pate.jpg', 'image');
+    $sharedTheme = Tag::factory()->create(['name' => 'Noël']);
+    Recipe::factory()->hasAttached($sharedTheme)->create();
+    $recipe = Recipe::factory()->hasAttached($sharedTheme)->hasAttached(Tag::factory()->state(['name' => 'Harry Potter']))->create();
+    $recipe->steps()->create(['position' => 1, 'text' => 'Fais la pâte.', 'image_path' => 'recipes/etapes/pate.jpg']);
+
+    $this->actingAs(User::factory()->create())
+        ->delete(route('recipes.destroy', $recipe))
+        ->assertRedirect(route('home'));
+
+    Storage::disk('public')->assertMissing('recipes/etapes/pate.jpg');
+    expect(Tag::pluck('name')->all())->toBe(['Noël']);
+});

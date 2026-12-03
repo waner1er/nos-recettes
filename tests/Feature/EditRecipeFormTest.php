@@ -3,6 +3,7 @@
 use App\Livewire\Recipes\Edit;
 use App\Models\Category;
 use App\Models\Recipe;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -166,4 +167,67 @@ test('renaming a recipe like another one raises the alert', function () {
         ->test(Edit::class, ['recipe' => $recipe])
         ->set('form.title', 'Gaufres au sucre glace')
         ->assertSee('Attention, cette recette semble déjà exister');
+});
+
+test('step images can be kept, replaced or removed', function () {
+    $disk = Storage::fake('public');
+    $recipe = recipeWithContents();
+    [$removed, $kept, $replaced] = collect(['a.jpg', 'b.jpg', 'c.jpg'])
+        ->map(fn (string $name): string => UploadedFile::fake()->image($name)->store('recipes/etapes', 'public'))
+        ->all();
+    $recipe->steps()->delete();
+    $recipe->steps()->createMany([
+        ['position' => 1, 'text' => 'Verse la farine', 'image_path' => $removed],
+        ['position' => 2, 'text' => 'Ajoute les œufs', 'image_path' => $kept],
+        ['position' => 3, 'text' => 'Fais cuire', 'image_path' => $replaced],
+    ]);
+
+    Livewire::actingAs(User::factory()->create())
+        ->test(Edit::class, ['recipe' => $recipe->refresh()])
+        ->assertSet('form.stepImagePaths', [$removed, $kept, $replaced])
+        ->set('form.stepImagePaths.0', null)
+        ->set('form.stepPhotos.2', UploadedFile::fake()->image('new.jpg'))
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $imagePaths = $recipe->steps()->pluck('image_path')->all();
+
+    expect($imagePaths[0])->toBeNull()
+        ->and($imagePaths[1])->toBe($kept)
+        ->and($imagePaths[2])->not->toBeIn([null, $replaced]);
+    $disk->assertMissing($removed);
+    $disk->assertExists($kept);
+    $disk->assertMissing($replaced);
+    $disk->assertExists($imagePaths[2]);
+});
+
+test('an image that does not belong to the recipe cannot be attached to a step', function () {
+    $disk = Storage::fake('public');
+    $otherPath = UploadedFile::fake()->image('other.jpg')->store('recipes/etapes', 'public');
+    recipeWithContents(['title' => 'Autre recette'])->steps()->first()->update(['image_path' => $otherPath]);
+    $recipe = recipeWithContents();
+
+    Livewire::actingAs(User::factory()->create())
+        ->test(Edit::class, ['recipe' => $recipe])
+        ->set('form.stepImagePaths.0', $otherPath)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($recipe->steps()->first()->image_path)->toBeNull();
+    $disk->assertExists($otherPath);
+});
+
+test('themes can be changed, and a theme left without recipes disappears', function () {
+    $recipe = recipeWithContents();
+    $recipe->tags()->attach(Tag::factory()->create(['name' => 'Noël']));
+
+    Livewire::actingAs(User::factory()->create())
+        ->test(Edit::class, ['recipe' => $recipe])
+        ->assertSet('form.tags', ['Noël'])
+        ->set('form.tags', ['Harry Potter'])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($recipe->tags()->pluck('name')->all())->toBe(['Harry Potter'])
+        ->and(Tag::pluck('name')->all())->toBe(['Harry Potter']);
 });

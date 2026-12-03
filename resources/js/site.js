@@ -1,3 +1,5 @@
+import { stepImageCropper } from './step-image-cropper';
+
 /*
  * Interactions du site public, sans dépendance ni appel serveur :
  * elles fonctionnent à l'identique sur le site local et dans l'export statique.
@@ -20,16 +22,31 @@ const pluralizeRecipes = (count) => {
     return count === 1 ? '1 recette' : `${count} recettes`;
 };
 
-/** Sommaire : recherche insensible aux accents + onglets de catégorie avec compteurs. */
+/**
+ * Sommaire : recherche insensible aux accents, onglets de catégorie et filtres de thème,
+ * qui se combinent, avec des compteurs tenus à jour.
+ */
 function setUpRecipeIndex(root) {
     const searchInput = root.querySelector('[data-search-input]');
     const tabs = [...root.querySelectorAll('[data-category-tab]')];
+    const themeFilters = [...root.querySelectorAll('[data-theme-filter]')];
     const items = [...root.querySelectorAll('[data-recipe]')];
     const results = root.querySelector('[data-results]');
     const empty = root.querySelector('[data-empty]');
     const resultsCount = root.querySelector('[data-results-count]');
 
     let category = '';
+    let theme = '';
+
+    const isInCategory = (item, slug) => slug === '' || item.dataset.category === slug;
+    const hasTheme = (item, slug) => slug === '' || item.dataset.themes.split(' ').includes(slug);
+
+    // Le thème choisi se lit dans l'adresse (#theme-harry-potter) : une fiche peut y renvoyer.
+    const themeFromHash = () => {
+        const slug = decodeURIComponent(location.hash).replace(/^#theme-/, '');
+
+        return themeFilters.some((filter) => filter.dataset.themeFilter === slug) ? slug : '';
+    };
 
     const render = () => {
         const query = normalize(searchInput.value);
@@ -37,16 +54,24 @@ function setUpRecipeIndex(root) {
 
         tabs.forEach((tab) => {
             const slug = tab.dataset.categoryTab;
-            const count = matchingSearch.filter((item) => slug === '' || item.dataset.category === slug).length;
+            const count = matchingSearch.filter((item) => isInCategory(item, slug) && hasTheme(item, theme)).length;
 
             tab.querySelector('[data-tab-count]').textContent = count;
             tab.setAttribute('aria-pressed', slug === category ? 'true' : 'false');
         });
 
+        themeFilters.forEach((filter) => {
+            const slug = filter.dataset.themeFilter;
+            const count = matchingSearch.filter((item) => isInCategory(item, category) && hasTheme(item, slug)).length;
+
+            filter.querySelector('[data-theme-count]').textContent = count;
+            filter.setAttribute('aria-pressed', slug === theme ? 'true' : 'false');
+        });
+
         let visibleCount = 0;
 
         items.forEach((item) => {
-            const isVisible = matchingSearch.includes(item) && (category === '' || item.dataset.category === category);
+            const isVisible = matchingSearch.includes(item) && isInCategory(item, category) && hasTheme(item, theme);
 
             item.hidden = ! isVisible;
             visibleCount += isVisible ? 1 : 0;
@@ -65,6 +90,20 @@ function setUpRecipeIndex(root) {
         category = tab.dataset.categoryTab;
         render();
     }));
+    themeFilters.forEach((filter) => filter.addEventListener('click', () => {
+        // Un second clic sur le thème choisi le retire.
+        theme = theme === filter.dataset.themeFilter ? '' : filter.dataset.themeFilter;
+        history.replaceState(null, '', theme === '' ? location.pathname + location.search : `#theme-${theme}`);
+        render();
+    }));
+
+    window.addEventListener('hashchange', () => {
+        theme = themeFromHash();
+        render();
+    });
+
+    theme = themeFromHash();
+    render();
 }
 
 /** Referme une modale quand on clique sur le fond assombri, autour de la boîte. */
@@ -187,3 +226,6 @@ function setUpRecipeCard(root) {
 
 document.querySelectorAll('[data-recipe-index]').forEach(setUpRecipeIndex);
 document.querySelectorAll('[data-recipe-card]').forEach(setUpRecipeCard);
+
+// Formulaire d'une recette (site local, avec Livewire) : découpe des images d'étapes.
+document.addEventListener('alpine:init', () => window.Alpine.data('stepImageCropper', stepImageCropper));

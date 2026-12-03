@@ -4,6 +4,7 @@ use App\Support\Duration;
 use App\Support\RecipeImport\HtmlRecipeExtractor;
 use App\Support\RecipeImport\JsonLdRecipeExtractor;
 use App\Support\RecipeImport\PlainTextRecipeParser;
+use App\Support\RecipeImport\WrappedLines;
 
 function recipeFixture(string $name): string
 {
@@ -136,4 +137,47 @@ test('several times written on one line are all read', function () {
     $recipe = (new PlainTextRecipeParser)->parse("Gratin\nTemps de préparation : 20 minutes - Temps de cuisson : 1 h\n1 kg de pommes de terre");
 
     expect($recipe->durationMinutes)->toBe(80);
+});
+
+test('lines cut by the layout of a printed page are glued back together', function () {
+    $text = "1 génoise de\n24 x 16 cm environ\n(page 12)\n) 200 g de crème\n\nDémoulez la génoise sur une\n| grande assiette,\n\ncoupez les bords.\n\nÉtalez la pâte en un rec-\ntangle.\n+ œr sr !\nPOUR 8\n© | PERSONNES";
+
+    expect(WrappedLines::join($text))->toBe(implode("\n", [
+        '1 génoise de 24 x 16 cm environ (page 12)',
+        '200 g de crème',
+        '',
+        'Démoulez la génoise sur une grande assiette, coupez les bords.',
+        '',
+        'Étalez la pâte en un rectangle.',
+        '',
+        'POUR 8 PERSONNES',
+    ]));
+});
+
+test('a photographed book page gives its capital title, all its ingredients and its steps, without the equipment', function () {
+    $recipe = (new PlainTextRecipeParser)->parse(WrappedLines::join(recipeFixture('page-de-livre.txt')));
+
+    expect($recipe)
+        ->title->toBe('Gâteau des sorciers')
+        ->servings->toBe(8)
+        ->ingredients->toBe([
+            '1 génoise de 24 x 16 cm environ (page 12)',
+            '200 g de crème au beurre au chocolat',
+            '150 g de pâte à sucre blanche',
+            'Colorant alimentaire noir',
+            'Sucre glace',
+        ])
+        ->steps->toBe([
+            "Démoulez la génoise sur une grande assiette, coupez les bords pour qu'ils soient bien nets. Étalez la crème au beurre sur le dessus.",
+            'Étalez la pâte à sucre en un rectangle de même taille que le gâteau.',
+        ]);
+});
+
+test('an introduction sentence is not taken for the name of the recipe', function () {
+    $recipe = (new PlainTextRecipeParser)->parse("Ce gâteau est parfait pour un goûter entre amis.\nN'oubliez pas de bien vous laver les mains avant de commencer |\n\n250 g de farine\n\nMélange tout dans un grand saladier.");
+
+    expect($recipe)
+        ->title->toBe('')
+        ->ingredients->toBe(['250 g de farine'])
+        ->steps->toBe(['Mélange tout dans un grand saladier.']);
 });

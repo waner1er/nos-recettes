@@ -7,6 +7,7 @@ use App\Enums\Difficulty;
 use App\Livewire\Forms\RecipeForm;
 use App\Models\Category;
 use App\Models\Recipe;
+use App\Models\Tag;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -48,6 +49,7 @@ class Edit extends Component
         return view('livewire.recipes.form', [
             'categories' => Category::query()->ordered()->get(),
             'difficulties' => Difficulty::cases(),
+            'existingTags' => Tag::query()->ordered()->pluck('name')->all(),
             'ficheNumber' => $recipe?->sequenceNumber(),
             'isEditing' => true,
         ])->title("Modifier · {$recipe?->title}");

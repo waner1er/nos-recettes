@@ -31,7 +31,9 @@ A recipe box made by and for a family with children, not a recipe site for adult
 ## Capabilities and Constraints
 
 - Summary with accent-insensitive search on the title and category tabs (Petit-déj, Plats, Desserts, Goûters) with live counts; numbered cards in order of addition.
-- Recipe card: servings 1 to 12 with recalculated quantities (grams rounded to 5, eggs to the unit, pinches fixed), ingredients to tick, steps to validate, "with an adult" steps, a 0-5 rating, an optional tip and photo.
+- Recipe card: servings 1 to 12 with recalculated quantities (grams rounded to 5, eggs to the unit, pinches fixed), ingredients to tick, steps to validate, "with an adult" steps, a 0-5 rating, an optional tip and photo, an optional image per step (no empty frame when a step has none).
+- Themes ("thèmes"): free tags such as "Harry Potter" or "Noël", shown as yellow stickers on the card and offered as filters on the summary (`#theme-<slug>` links land on the filtered summary).
+- Feature-by-feature map of the code: `FONCTIONNALITES.md`.
 - The public site must work without any server: all interactions run in plain client-side JavaScript; no forms, accounts or writes online.
 - Relative URLs only: the export must work at a domain root or in a GitHub Pages sub-folder.
 - Fonts are self-hosted (GDPR); no third-party requests from the public site.

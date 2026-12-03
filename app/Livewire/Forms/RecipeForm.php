@@ -4,12 +4,14 @@ namespace App\Livewire\Forms;
 
 use App\Actions\CreateRecipe;
 use App\Actions\ImportRecipe;
+use App\Actions\SaveRecipeTags;
 use App\Actions\UpdateRecipe;
 use App\Enums\Difficulty;
 use App\Models\Category;
 use App\Models\Ingredient;
 use App\Models\Recipe;
 use App\Models\Step;
+use App\Models\Tag;
 use App\Support\Duration;
 use App\Support\RecipeImport\ImportedRecipe;
 use Closure;
@@ -18,11 +20,18 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Form;
 use LogicException;
+use RuntimeException;
 
 class RecipeForm extends Form
 {
+    /**
+     * Dossier du disque "public" où sont rangées les illustrations d'étapes.
+     */
+    public const string STEP_IMAGE_DIRECTORY = 'recipes/etapes';
+
     public string $title = '';
 
     public ?int $categoryId = null;
@@ -38,6 +47,43 @@ class RecipeForm extends Form
     public string $steps = '';
 
     public ?UploadedFile $photo = null;
+
+    /**
+     * Illustrations envoyées pour les étapes, rangées par numéro d'étape (0 pour la première).
+     *
+     * @var array<int, UploadedFile|null>
+     */
+    public array $stepPhotos = [];
+
+    /**
+     * Illustrations déjà rangées avec les étapes de la recette modifiée, par numéro d'étape.
+     * Null : l'illustration est retirée.
+     *
+     * @var array<int, string|null>
+     */
+    public array $stepImagePaths = [];
+
+    /**
+     * Photos des pages lues à l'import, pour y découper les images des étapes.
+     *
+     * @var list<string>
+     */
+    public array $pagePhotoPaths = [];
+
+    /**
+     * Photos de pages envoyées dans le formulaire, seulement pour y découper les images des étapes :
+     * elles ne sont jamais rangées avec la recette.
+     *
+     * @var array<int, UploadedFile>
+     */
+    public array $pageUploads = [];
+
+    /**
+     * Thèmes de la recette (« Harry Potter », « Noël »…).
+     *
+     * @var list<string>
+     */
+    public array $tags = [];
 
     /**
      * Recette en cours de modification (null quand on en crée une nouvelle).
@@ -59,7 +105,7 @@ class RecipeForm extends Form
      */
     public function fillFromRecipe(Recipe $recipe): void
     {
-        $recipe->loadMissing(['ingredients', 'steps']);
+        $recipe->loadMissing(['ingredients', 'steps', 'tags']);
 
         $this->recipe = $recipe;
         $this->title = $recipe->title;
@@ -71,6 +117,45 @@ class RecipeForm extends Form
             ->map(fn (Ingredient $ingredient): string => trim("{$ingredient->quantityLabel()} {$ingredient->name}"))
             ->implode("\n");
         $this->steps = $recipe->steps->map(fn (Step $step): string => $step->text)->implode("\n");
+        $this->stepImagePaths = $recipe->steps->map(fn (Step $step): ?string => $step->image_path)->all();
+        $this->tags = array_values($recipe->tags->map(fn (Tag $tag): string => $tag->name)->all());
+    }
+
+    /**
+     * Étapes saisies, une par ligne non vide, dans l'ordre.
+     *
+     * @return list<string>
+     */
+    public function stepTexts(): array
+    {
+        return array_values(array_filter(
+            array_map(trim(...), $this->lines($this->steps)),
+            fn (string $line): bool => $line !== '',
+        ));
+    }
+
+    /**
+     * Illustration déjà rangée pour l'étape, si elle appartient bien à la recette modifiée.
+     */
+    public function keptStepImage(int $index): ?string
+    {
+        $path = $this->stepImagePaths[$index] ?? null;
+
+        if ($path === null || $this->recipe === null) {
+            return null;
+        }
+
+        return $this->recipe->steps()->where('image_path', $path)->exists() ? $path : null;
+    }
+
+    /**
+     * Thèmes choisis, nettoyés et sans doublon.
+     *
+     * @return list<string>
+     */
+    public function chosenTags(): array
+    {
+        return array_values(SaveRecipeTags::normalize($this->tags)->all());
     }
 
     /**
@@ -85,6 +170,30 @@ class RecipeForm extends Form
         $this->ingredients = implode("\n", $draft->ingredients);
         $this->steps = implode("\n", $draft->steps);
         $this->importedImagePath = $draft->imagePath;
+        $this->pagePhotoPaths = $draft->pagePaths;
+    }
+
+    /**
+     * Adresses des photos de pages où découper les images des étapes : celles de l'import
+     * (seulement des fichiers rangés par l'import) puis celles envoyées dans le formulaire.
+     *
+     * @return list<string>
+     */
+    public function pagePhotoUrls(): array
+    {
+        $pattern = '#^'.preg_quote(ImportRecipe::PAGE_DIRECTORY, '#').'/[A-Za-z0-9]{40}\.(?:jpg|png|webp)$#';
+
+        $importedPages = array_map(
+            fn (string $path): string => Storage::disk('public')->url($path),
+            array_values(array_filter($this->pagePhotoPaths, fn (string $path): bool => preg_match($pattern, $path) === 1)),
+        );
+
+        $uploadedPages = array_map(
+            fn (UploadedFile $upload): string => $upload->temporaryUrl(),
+            array_values(array_filter($this->pageUploads, fn (mixed $upload): bool => $upload instanceof TemporaryUploadedFile && $upload->isPreviewable())),
+        );
+
+        return [...$importedPages, ...$uploadedPages];
     }
 
     /**
@@ -185,6 +294,12 @@ class RecipeForm extends Form
             'ingredients' => ['required', 'string', 'max:3000'],
             'steps' => ['required', 'string', 'max:6000'],
             'photo' => ['nullable', 'image', 'max:5120'],
+            'stepPhotos' => ['array'],
+            'stepPhotos.*' => ['nullable', 'image', 'max:5120'],
+            'pageUploads' => ['array', 'max:6'],
+            'pageUploads.*' => ['image', 'max:10240'],
+            'tags' => ['array', 'max:8'],
+            'tags.*' => ['string', 'max:40'],
         ];
     }
 
@@ -210,6 +325,13 @@ class RecipeForm extends Form
             'steps.max' => 'Les étapes sont trop longues.',
             'photo.image' => 'Ce fichier n\'est pas une photo.',
             'photo.max' => 'La photo est trop lourde : 5 Mo maximum.',
+            'stepPhotos.*.image' => 'Une illustration d\'étape n\'est pas une image.',
+            'stepPhotos.*.max' => 'Une illustration d\'étape est trop lourde : 5 Mo maximum.',
+            'pageUploads.max' => 'Six photos de pages au plus.',
+            'pageUploads.*.image' => 'Une photo de page n\'est pas une image.',
+            'pageUploads.*.max' => 'Une photo de page est trop lourde : 10 Mo maximum.',
+            'tags.max' => 'Pas plus de 8 thèmes par recette.',
+            'tags.*.max' => 'Un nom de thème fait 40 caractères maximum.',
         ];
     }
 
@@ -227,7 +349,8 @@ class RecipeForm extends Form
                 'published_at' => now(),
             ],
             $this->lines($this->ingredients),
-            $this->lines($this->steps),
+            $this->stepsWithImages(),
+            $this->chosenTags(),
         );
 
         $this->reset();
@@ -257,7 +380,8 @@ class RecipeForm extends Form
                 'image_path' => $imagePath,
             ],
             $this->lines($this->ingredients),
-            $this->lines($this->steps),
+            $this->stepsWithImages(),
+            $this->chosenTags(),
         );
 
         if ($previousImagePath !== null && $previousImagePath !== $imagePath) {
@@ -265,7 +389,7 @@ class RecipeForm extends Form
         }
 
         $this->fillFromRecipe($recipe->refresh());
-        $this->reset('photo', 'removePhoto');
+        $this->reset('photo', 'removePhoto', 'stepPhotos');
 
         return $recipe;
     }
@@ -284,6 +408,31 @@ class RecipeForm extends Form
             'duration_minutes' => Duration::parse($this->duration),
             'servings' => $this->servings,
         ];
+    }
+
+    /**
+     * Étapes à ranger avec leur illustration : la nouvelle si on en a envoyé une,
+     * sinon celle qui était déjà là.
+     *
+     * @return list<array{text: string, image_path: string|null}>
+     */
+    private function stepsWithImages(): array
+    {
+        return array_map(fn (string $text, int $index): array => [
+            'text' => $text,
+            'image_path' => ($this->stepPhotos[$index] ?? null) instanceof UploadedFile
+                ? $this->storeStepPhoto($this->stepPhotos[$index])
+                : $this->keptStepImage($index),
+        ], $this->stepTexts(), array_keys($this->stepTexts()));
+    }
+
+    /**
+     * Range l'illustration envoyée pour une étape et renvoie son chemin sur le disque "public".
+     */
+    private function storeStepPhoto(UploadedFile $photo): string
+    {
+        return $photo->store(self::STEP_IMAGE_DIRECTORY, 'public')
+            ?: throw new RuntimeException('L\'image de l\'étape n\'a pas pu être rangée.');
     }
 
     /**

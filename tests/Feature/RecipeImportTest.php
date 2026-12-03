@@ -106,7 +106,7 @@ test('a PDF recipe is read through pdftotext', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->post(route('recipes.import'), ['file' => UploadedFile::fake()->create('gateau.pdf', 20, 'application/pdf')])
+        ->post(route('recipes.import'), ['files' => [UploadedFile::fake()->create('gateau.pdf', 20, 'application/pdf')]])
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('recipes.create'));
 
@@ -121,7 +121,7 @@ test('a scanned PDF without text is reported', function () {
     Process::fake(['*pdftotext*' => Process::result(output: "  \n")]);
 
     $this->actingAs(User::factory()->create())
-        ->post(route('recipes.import'), ['file' => UploadedFile::fake()->create('scan.pdf', 20, 'application/pdf')])
+        ->post(route('recipes.import'), ['files' => [UploadedFile::fake()->create('scan.pdf', 20, 'application/pdf')]])
         ->assertSessionHasErrorsIn('import', 'source');
 });
 
@@ -130,18 +130,34 @@ test('a photo of a recipe is read through tesseract in French', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->post(route('recipes.import'), ['file' => UploadedFile::fake()->image('page.jpg')])
+        ->post(route('recipes.import'), ['files' => [UploadedFile::fake()->image('page.jpg')]])
         ->assertRedirect(route('recipes.create'));
 
     Process::assertRan(fn ($process): bool => $process->command[0] === 'tesseract' && in_array('fra', $process->command, true));
     Livewire::actingAs($user)->test(Create::class)->assertSet('form.title', 'Soupe de potiron');
 });
 
+test('a photo taken sideways by a phone is turned upright before it is read', function () {
+    $sizeReadByTesseract = null;
+    Process::fake(['*tesseract*' => function ($process) use (&$sizeReadByTesseract) {
+        $sizeReadByTesseract = array_slice(getimagesize($process->command[1]), 0, 2);
+
+        return Process::result(output: importFixture('recette-sans-sections.txt'));
+    }]);
+    $sidewaysPhoto = UploadedFile::fake()->createWithContent('page.jpg', importFixture('photo-couchee.jpg'));
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('recipes.import'), ['files' => [$sidewaysPhoto]])
+        ->assertRedirect(route('recipes.create'));
+
+    expect($sizeReadByTesseract)->toBe([20, 40]);
+});
+
 test('a photo cannot be read when tesseract is not installed', function () {
     Process::fake(['*tesseract*' => Process::result(exitCode: 127)]);
 
     $this->actingAs(User::factory()->create())
-        ->post(route('recipes.import'), ['file' => UploadedFile::fake()->image('page.jpg')])
+        ->post(route('recipes.import'), ['files' => [UploadedFile::fake()->image('page.jpg')]])
         ->assertSessionHasErrorsIn('import', ['source' => "La lecture des photos n'est pas installée sur cet ordinateur (il manque Tesseract)."]);
 });
 
@@ -159,7 +175,7 @@ test('a page saved from the browser is imported, its photo found from its origin
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->post(route('recipes.import'), ['file' => UploadedFile::fake()->createWithContent('crepes.html', $savedPage)])
+        ->post(route('recipes.import'), ['files' => [UploadedFile::fake()->createWithContent('crepes.html', $savedPage)]])
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('recipes.create'));
 
@@ -177,7 +193,7 @@ test('an incomplete recipe card is completed with the ingredients and steps writ
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->post(route('recipes.import'), ['file' => UploadedFile::fake()->createWithContent('gratin.html', importFixture('jsonld-incomplete.html'))])
+        ->post(route('recipes.import'), ['files' => [UploadedFile::fake()->createWithContent('gratin.html', importFixture('jsonld-incomplete.html'))]])
         ->assertSessionHasNoErrors();
 
     Livewire::actingAs($user)->test(Create::class)
@@ -192,4 +208,35 @@ test('an incomplete recipe card is completed with the ingredients and steps writ
             'Range les rondelles dans le plat et verse la crème.',
             'Enfourne 1 heure à 160 °C.',
         ]));
+});
+
+test('the photos of a recipe printed on several pages are read in order and kept for cutting step images', function () {
+    $pages = ["| 1 GÂTEAU DES SORCIERS\n\n150 g de pâte à sucre\n\nDémoulez la génoise sur une grande assiette.", 'Étalez la pâte à sucre sur le gâteau.'];
+    $readPages = 0;
+    Process::fake(['*tesseract*' => function () use ($pages, &$readPages) {
+        return Process::result(output: $pages[$readPages++]);
+    }]);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('recipes.import'), ['files' => [UploadedFile::fake()->image('page-1.jpg'), UploadedFile::fake()->image('page-2.jpg')]])
+        ->assertRedirect(route('recipes.create'));
+
+    $component = Livewire::actingAs($user)->test(Create::class)
+        ->assertSet('form.title', 'Gâteau des sorciers')
+        ->assertSet('form.steps', "Démoulez la génoise sur une grande assiette.\nÉtalez la pâte à sucre sur le gâteau.")
+        ->assertSee('Prendre dans la page');
+
+    $pagePaths = $component->get('form.pagePhotoPaths');
+    expect($pagePaths)->toHaveCount(2);
+    foreach ($pagePaths as $pagePath) {
+        expect($pagePath)->toStartWith(ImportRecipe::PAGE_DIRECTORY.'/');
+        Storage::disk('public')->assertExists($pagePath);
+    }
+});
+
+test('several files at once must all be photos of pages', function () {
+    $this->actingAs(User::factory()->create())
+        ->post(route('recipes.import'), ['files' => [UploadedFile::fake()->image('page-1.jpg'), UploadedFile::fake()->create('suite.pdf', 20, 'application/pdf')]])
+        ->assertSessionHasErrorsIn('import', ['source' => "Pour plusieurs fichiers à la fois, envoie seulement les photos des pages d'une même recette."]);
 });

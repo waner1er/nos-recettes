@@ -68,6 +68,22 @@
                 </div>
             </div>
 
+            @if ($themes->isNotEmpty())
+                <div class="flex flex-col gap-2.5">
+                    <span id="themes-label" class="label-mono text-[15px]">Les thèmes</span>
+                    <div role="group" aria-labelledby="themes-label" class="flex flex-wrap gap-2.5">
+                        @foreach ($themes as $theme)
+                            <button type="button" data-theme-filter="{{ $theme['slug'] }}" aria-pressed="false"
+                                class="theme-filter btn-line min-h-[50px] rotate-1 even:-rotate-1">
+                                {{ $theme['label'] }}
+                                <span class="theme-count font-mono text-[15px] font-bold"
+                                    data-theme-count>{{ $theme['count'] }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             <div class="flex flex-col">
                 <div role="group" aria-label="Catégories"
                     class="flex flex-wrap items-end gap-2 sm:gap-1.5 sm:border-b-2 sm:border-ink sm:pl-2">
@@ -96,7 +112,8 @@
                         @if ($recipes->isEmpty()) hidden @endif>
                         @foreach ($recipes as ['recipe' => $recipe, 'number' => $number, 'searchKey' => $searchKey])
                             <li class="flex items-center border-b-2 border-ink" data-recipe data-search="{{ $searchKey }}"
-                                data-category="{{ $recipe->category->slug }}">
+                                data-category="{{ $recipe->category->slug }}"
+                                data-themes="{{ $recipe->tags->pluck('slug')->implode(' ') }}">
                                 <a href="{{ route('recipes.show', $recipe) }}"
                                     class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
                                     <span aria-hidden="true"
@@ -112,6 +129,9 @@
                                             @if ($recipe->is_favorite)
                                                 <span class="sticker -rotate-4 bg-rose">Coup de cœur</span>
                                             @endif
+                                            @foreach ($recipe->tags as $tag)
+                                                <span class="sticker rotate-2 bg-jaune">{{ $tag->name }}</span>
+                                            @endforeach
                                         </span>
                                     </span>
 
@@ -222,11 +242,12 @@
 
                     <div class="flex flex-col gap-2">
                         <label for="import-file" class="text-lg font-extrabold">ou un fichier : la page enregistrée
-                            (Ctrl+S), un PDF, une photo de la recette</label>
-                        <input id="import-file" name="file" type="file"
+                            (Ctrl+S), un PDF, ou la photo de la recette (plusieurs si elle tient sur plusieurs
+                            pages)</label>
+                        <input id="import-file" name="files[]" type="file" multiple
                             accept=".html,.htm,text/html,application/pdf,image/*"
                             class="border-2 border-dashed border-ink bg-paper px-4 py-3 text-base">
-                        @error('file', 'import')
+                        @error('files*', 'import')
                             <span class="font-bold text-riso">{{ $message }}</span>
                         @enderror
                     </div>

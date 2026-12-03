@@ -8,8 +8,8 @@ use Illuminate\Support\Str;
 /**
  * Découpe le texte brut d'une recette (collé, sorti d'un PDF ou d'une photo)
  * en titre, ingrédients, étapes, portions et durée, avec des règles simples :
- * titres de section (« Ingrédients », « Préparation »), lignes qui commencent
- * par une quantité ou une puce, lignes numérotées.
+ * titres de section (« Ingrédients », « Préparation », « Matériel »), lignes qui commencent
+ * par une quantité ou une puce, lignes numérotées, titre en majuscules des livres.
  */
 class PlainTextRecipeParser
 {
@@ -24,6 +24,9 @@ class PlainTextRecipeParser
     public function parse(string $text): ImportedRecipe
     {
         $title = '';
+        $titleIsHeading = false;
+        $inEquipment = false;
+        $previousWasIngredient = false;
         $ingredients = [];
         $steps = [];
         $section = null;
@@ -74,9 +77,24 @@ class PlainTextRecipeParser
 
             if (mb_strlen($plain) < 50 && preg_match('/^(?:les\s+)?ingredients?\b/u', $plain)) {
                 $section = 'ingredients';
+                $inEquipment = false;
 
                 continue;
             }
+
+            // « Matériel spécial », « Ustensiles » : la liste qui suit n'est pas faite d'ingrédients.
+            if (mb_strlen($plain) < 40 && preg_match('/^(?:le\s+|les\s+)?(?:materiel|ustensiles?)\b/u', $plain)) {
+                $inEquipment = true;
+                $section = $section === 'ingredients' ? null : $section;
+
+                continue;
+            }
+
+            if ($inEquipment && ! $this->looksLikeSentence($line)) {
+                continue;
+            }
+
+            $inEquipment = false;
 
             if (mb_strlen($plain) < 40 && preg_match('/^(?:la\s+|les\s+)?(?:preparation|etapes?(?!\s*\d)|instructions?|deroulement|realisation)\b/u', $plain)) {
                 $section = 'steps';
@@ -96,16 +114,33 @@ class PlainTextRecipeParser
                 continue;
             }
 
-            if ($title === '' && $section === null && ! preg_match(self::QUANTITY, $line) && ! preg_match(self::BULLET, $line)) {
+            // Livres et magazines : le nom de la recette est le premier gros titre en majuscules,
+            // même quand la photo y ajoute un caractère parasite (« 1 GATEAU CARTE DU MARAUDEUR »).
+            if (! $titleIsHeading && $ingredients === [] && $steps === [] && $section === null && $this->looksLikeHeading($line)) {
+                $title = Str::ucfirst(mb_strtolower(trim(preg_replace('/^[^\p{L}]+/u', '', $line) ?? $line)));
+                $titleIsHeading = true;
+
+                continue;
+            }
+
+            // Une phrase de présentation (« Ce gâteau est une version simplifiée… ») n'est pas un nom de recette :
+            // mieux vaut un titre vide, à remplir, qu'un titre faux.
+            if ($title === '' && $section === null && ! preg_match(self::QUANTITY, $line) && ! preg_match(self::BULLET, $line) && ! $this->looksLikeSentence($line) && str_word_count(Str::ascii($line)) <= 10) {
                 $title = $line;
 
                 continue;
             }
 
             $isNumbered = (bool) preg_match(self::NUMBERED, $line);
+            // Une phrase qui commence par un chiffre, une fois les étapes commencées, n'est pas un ingrédient.
+            $isIngredient = self::looksLikeIngredient($line) && ! ($steps !== [] && $this->looksLikeSentence($line));
+            // Sans titre de section, « Sucre glace » juste sous « 1 petite tasse de café » est un ingrédient sans quantité.
+            $isIngredientWithoutQuantity = $previousWasIngredient && $this->looksLikeShortName($line);
+            $previousWasIngredient = false;
 
-            if ($section === 'ingredients' || ($section === null && ! $isNumbered && self::looksLikeIngredient($line))) {
+            if ($section === 'ingredients' || ($section === null && ! $isNumbered && ($isIngredient || $isIngredientWithoutQuantity))) {
                 $ingredients[] = $this->withoutBullet($line);
+                $previousWasIngredient = true;
 
                 continue;
             }
@@ -145,6 +180,28 @@ class PlainTextRecipeParser
     public static function looksLikeIngredient(string $line): bool
     {
         return (bool) (preg_match(self::BULLET, $line) || preg_match(self::QUANTITY, $line));
+    }
+
+    /**
+     * Gros titre de livre : au moins 8 lettres, presque toutes en majuscules.
+     */
+    private function looksLikeHeading(string $line): bool
+    {
+        preg_match_all('/\p{L}/u', $line, $letters);
+        preg_match_all('/\p{Lu}/u', $line, $capitals);
+
+        return count($letters[0]) >= 8 && count($capitals[0]) >= 0.8 * count($letters[0]);
+    }
+
+    /**
+     * Nom court sans ponctuation finale (« Sucre glace », « Colorant alimentaire noir »).
+     */
+    private function looksLikeShortName(string $line): bool
+    {
+        return mb_strlen($line) <= 35
+            && str_word_count(Str::ascii($line)) <= 4
+            && ! preg_match('/[.!?:…]$/u', $line)
+            && ! $this->looksLikeHeading($line);
     }
 
     /**

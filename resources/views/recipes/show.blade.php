@@ -30,6 +30,9 @@
                     @if ($recipe->is_favorite)
                         <span class="inline-block -rotate-4 border-2 border-ink bg-rose px-2.5 py-0.75">Coup de cœur</span>
                     @endif
+                    @foreach ($recipe->tags as $tag)
+                        <a href="{{ route('home') }}#theme-{{ $tag->slug }}" class="inline-block rotate-2 border-2 border-ink bg-jaune px-2.5 py-0.75 text-ink no-underline transition-colors hover:bg-white"><span class="sr-only">Thème : </span>{{ $tag->name }}</a>
+                    @endforeach
                 </div>
                 <h1 class="display-title m-0 max-w-[900px] text-[clamp(34px,6vw,84px)] leading-[0.92] text-balance">{{ $recipe->title }}</h1>
                 @if ($recipe->image_url)
@@ -124,6 +127,9 @@
                                     <span class="sr-only">Étape {{ $loop->iteration }}<span class="step-done-label">, terminée</span> : </span>
                                     <span class="step-text">{{ $step->text }}</span>
                                 </p>
+                                @if ($step->image_url)
+                                    <img src="{{ $step->image_url }}" alt="" loading="lazy" class="w-full max-w-[420px] -rotate-1 border-2 border-ink object-cover">
+                                @endif
                                 @if ($step->needs_adult)
                                     <span class="inline-flex -rotate-2 items-center gap-2.5 self-start border-2 border-ink bg-rose px-3.5 py-1.5 text-lg font-extrabold">
                                         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg>

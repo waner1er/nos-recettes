@@ -8,6 +8,7 @@ use App\Http\Controllers\RecipeImportController;
 use App\Livewire\Forms\RecipeForm;
 use App\Models\Category;
 use App\Models\Recipe;
+use App\Models\Tag;
 use App\Support\RecipeImport\ImportedRecipe;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
@@ -61,6 +62,7 @@ class Create extends Component
         return view('livewire.recipes.form', [
             'categories' => Category::query()->ordered()->get(),
             'difficulties' => Difficulty::cases(),
+            'existingTags' => Tag::query()->ordered()->pluck('name')->all(),
             'ficheNumber' => str_pad((string) (Recipe::query()->published()->count() + 1), 2, '0', STR_PAD_LEFT),
             'isEditing' => false,
         ]);

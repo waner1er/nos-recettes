@@ -3,6 +3,7 @@
 use App\Livewire\Recipes\Create;
 use App\Models\Category;
 use App\Models\Recipe;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -93,6 +94,9 @@ test('invalid values are refused', function (string $field, mixed $value) {
     'unknown difficulty' => ['difficulty', 'extreme'],
     'too many servings' => ['servings', 21],
     'not a photo' => fn () => ['photo', UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')],
+    'a step image that is not an image' => fn () => ['stepPhotos.0', UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')],
+    'too many themes' => ['tags', ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']],
+    'a theme name that is too long' => ['tags.0', str_repeat('a', 41)],
 ]);
 
 test('a recipe that looks like one already in the box is flagged, then can still be filed', function () {
@@ -125,4 +129,75 @@ test('a recipe with a new name raises no alert', function () {
         ->test(Create::class)
         ->set('form.title', 'Lasagnes aux épinards')
         ->assertDontSee('Attention, cette recette semble déjà exister');
+});
+
+test('a step image is stored with the step it illustrates', function () {
+    $disk = Storage::fake('public');
+
+    Livewire::actingAs(User::factory()->create())
+        ->test(Create::class)
+        ->set('form.title', 'Crumble de tomates')
+        ->set('form.categoryId', Category::factory()->create()->id)
+        ->set('form.duration', '55 min')
+        ->set('form.ingredients', '6 tomates')
+        ->set('form.steps', "Coupe les tomates\n\nFais la pâte\nEnfourne")
+        ->set('form.stepPhotos.1', UploadedFile::fake()->image('pate.jpg'))
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $steps = Recipe::sole()->steps;
+
+    expect($steps->pluck('text')->all())->toBe(['Coupe les tomates', 'Fais la pâte', 'Enfourne'])
+        ->and($steps[0]->image_path)->toBeNull()
+        ->and($steps[1]->image_path)->toStartWith('recipes/etapes/')
+        ->and($steps[2]->image_path)->toBeNull();
+    $disk->assertExists($steps[1]->image_path);
+});
+
+test('themes are filed with the recipe, reusing a theme that already exists', function () {
+    Tag::factory()->create(['name' => 'Harry Potter']);
+
+    Livewire::actingAs(User::factory()->create())
+        ->test(Create::class)
+        ->set('form.title', 'Chocogrenouilles')
+        ->set('form.categoryId', Category::factory()->create()->id)
+        ->set('form.duration', '30 min')
+        ->set('form.ingredients', '200 g de chocolat')
+        ->set('form.steps', 'Fais fondre le chocolat')
+        ->set('form.tags', ['harry potter', 'Noël', ' noël '])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Recipe::sole()->tags->pluck('name')->all())->toBe(['Harry Potter', 'Noël'])
+        ->and(Tag::count())->toBe(2);
+});
+
+test('a page photo sent in the form offers to cut step images from it, and is never kept with the recipe', function () {
+    $disk = Storage::fake('public');
+
+    Livewire::actingAs(User::factory()->create())
+        ->test(Create::class)
+        ->set('form.title', 'Gâteau des sorciers')
+        ->set('form.categoryId', Category::factory()->create()->id)
+        ->set('form.duration', '1 h')
+        ->set('form.ingredients', '150 g de pâte à sucre')
+        ->set('form.steps', 'Étale la pâte à sucre')
+        ->assertDontSee('Prendre dans la page')
+        ->set('form.pageUploads', [UploadedFile::fake()->image('page.jpg')])
+        ->assertSee('Prendre dans la page')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($disk->allFiles())->toBe([]);
+});
+
+test('only page photos filed by the import can be shown for cutting', function () {
+    Storage::fake('public')->put('recipes/secret.jpg', 'image');
+
+    Livewire::actingAs(User::factory()->create())
+        ->test(Create::class)
+        ->set('form.steps', 'Étale la pâte à sucre')
+        ->set('form.pagePhotoPaths', ['recipes/secret.jpg'])
+        ->assertDontSee('Prendre dans la page')
+        ->assertDontSee('recipes/secret.jpg');
 });

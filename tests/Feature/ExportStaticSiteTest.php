@@ -85,6 +85,18 @@ test('recipe photos are copied next to the pages', function () {
         ->and(File::get("{$this->output}/recettes/{$crepes->slug}.html"))->toContain('src="../storage/'.$path.'"');
 });
 
+test('step images are copied next to the pages', function () {
+    $disk = Storage::fake('public');
+    $path = UploadedFile::fake()->image('pate.jpg')->store('recipes/etapes', 'public');
+    $recipe = Recipe::factory()->create();
+    $recipe->steps()->create(['position' => 1, 'text' => 'Fais la pâte.', 'image_path' => $path]);
+
+    $this->artisan('site:export', ['--output' => $this->output])->assertSuccessful();
+
+    expect(File::get("{$this->output}/storage/{$path}"))->toBe($disk->get($path))
+        ->and(File::get("{$this->output}/recettes/{$recipe->slug}.html"))->toContain('src="../storage/'.$path.'"');
+});
+
 test('a new export replaces the previous one', function () {
     $recipe = Recipe::factory()->create(['title' => 'Ancienne recette']);
     $this->artisan('site:export', ['--output' => $this->output])->assertSuccessful();

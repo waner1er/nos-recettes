@@ -60,7 +60,7 @@ class ExportStaticSite extends Command
         try {
             $this->switchToExportMode();
 
-            $recipes = Recipe::query()->published()->orderBy('id')->get();
+            $recipes = Recipe::query()->published()->with('steps')->orderBy('id')->get();
             $controller = app(RecipeController::class);
 
             $this->writePage($files, $output, 'index.html', $controller->index()->render(), $storageUrl);
@@ -85,7 +85,7 @@ class ExportStaticSite extends Command
             $recipes->count(),
             str('recette')->plural($recipes->count()),
             $copiedImages,
-            str('photo')->plural($copiedImages),
+            str('image')->plural($copiedImages),
         ));
 
         return self::SUCCESS;
@@ -192,6 +192,8 @@ class ExportStaticSite extends Command
     }
 
     /**
+     * Copie les photos des recettes et les images de leurs étapes.
+     *
      * @param  iterable<Recipe>  $recipes
      */
     private function copyRecipeImages(Filesystem $files, iterable $recipes, string $output): int
@@ -199,13 +201,18 @@ class ExportStaticSite extends Command
         $disk = Storage::disk('public');
         $copied = 0;
 
-        foreach ($recipes as $recipe) {
-            if ($recipe->image_path === null || ! $disk->exists($recipe->image_path)) {
+        $imagePaths = collect($recipes)
+            ->flatMap(fn (Recipe $recipe): array => [$recipe->image_path, ...$recipe->steps->pluck('image_path')])
+            ->filter()
+            ->unique();
+
+        foreach ($imagePaths as $imagePath) {
+            if (! $disk->exists($imagePath)) {
                 continue;
             }
 
-            $files->ensureDirectoryExists(dirname("{$output}/storage/{$recipe->image_path}"));
-            $files->put("{$output}/storage/{$recipe->image_path}", (string) $disk->get($recipe->image_path));
+            $files->ensureDirectoryExists(dirname("{$output}/storage/{$imagePath}"));
+            $files->put("{$output}/storage/{$imagePath}", (string) $disk->get($imagePath));
             $copied++;
         }
 

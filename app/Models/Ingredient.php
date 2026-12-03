@@ -107,7 +107,11 @@ class Ingredient extends Model
                 default => 5.0,
             },
             'kg', 'l' => 0.1,
-            default => fmod($this->quantity, 1.0) === 0.0 ? 1.0 : 0.5,
+            default => match (true) {
+                fmod($this->quantity, 1.0) === 0.0 => 1.0,
+                fmod($this->quantity * 2, 1.0) === 0.0 => 0.5,
+                default => 0.25,
+            },
         };
     }
 

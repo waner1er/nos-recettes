@@ -14,6 +14,7 @@ final readonly class ImportedRecipe
      * @param  string|null  $categoryHint  Catégorie telle que la source l'écrit (« Dessert »).
      * @param  string|null  $imagePath  Photo téléchargée sur le disque "public".
      * @param  string|null  $source  Adresse ou nom du fichier d'origine.
+     * @param  list<string>  $pagePaths  Photos des pages lues, sur le disque "public", pour y découper les images des étapes.
      */
     public function __construct(
         public string $title = '',
@@ -25,6 +26,7 @@ final readonly class ImportedRecipe
         public ?string $imageUrl = null,
         public ?string $imagePath = null,
         public ?string $source = null,
+        public array $pagePaths = [],
     ) {}
 
     /**
@@ -47,7 +49,7 @@ final readonly class ImportedRecipe
     }
 
     /**
-     * @return array{title: string, ingredients: list<string>, steps: list<string>, durationMinutes: int|null, servings: int|null, categoryHint: string|null, imageUrl: string|null, imagePath: string|null, source: string|null}
+     * @return array{title: string, ingredients: list<string>, steps: list<string>, durationMinutes: int|null, servings: int|null, categoryHint: string|null, imageUrl: string|null, imagePath: string|null, source: string|null, pagePaths: list<string>}
      */
     public function toArray(): array
     {
@@ -61,6 +63,7 @@ final readonly class ImportedRecipe
             'imageUrl' => $this->imageUrl,
             'imagePath' => $this->imagePath,
             'source' => $this->source,
+            'pagePaths' => $this->pagePaths,
         ];
     }
 
@@ -79,6 +82,7 @@ final readonly class ImportedRecipe
             imageUrl: $data['imageUrl'] ?? null,
             imagePath: $data['imagePath'] ?? null,
             source: $data['source'] ?? null,
+            pagePaths: array_values(array_map(strval(...), (array) ($data['pagePaths'] ?? []))),
         );
     }
 }
