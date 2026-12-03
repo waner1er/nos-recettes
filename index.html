@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+        <title>Sommaire – La Boîte à Recettes</title>
+
+        <link rel="icon" href="./favicon.ico" sizes="any">
+        <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+
+        <link rel="preload" as="style" href="./build/assets/site-B5SwsYFm.css" /><link rel="modulepreload" as="script" href="./build/assets/site-DrSYEb9q.js" /><link rel="stylesheet" href="./build/assets/site-B5SwsYFm.css" data-navigate-track="reload" /><script type="module" src="./build/assets/site-DrSYEb9q.js" data-navigate-track="reload"></script>    </head>
+    <body class="min-h-screen">
+        
+        <div data-recipe-index>
+        <div class="border-b-2 border-ink">
+            <div
+                class="label-mono mx-auto flex max-w-[1200px] flex-wrap justify-between gap-x-6 gap-y-2 px-4 py-3 text-sm sm:px-7">
+                <span>Édition maison · Tome 1</span>
+                <span>Trouvées · testées · gardées</span>
+            </div>
+        </div>
+
+        <header class="relative overflow-hidden border-b-2 border-ink">
+            <div aria-hidden="true"
+                class="trame absolute -top-[90px] -right-[70px] hidden size-[440px] rounded-full mix-blend-multiply md:block">
+            </div>
+            <div aria-hidden="true"
+                class="absolute top-[150px] right-[190px] hidden size-[250px] rotate-[11deg] bg-riso opacity-92 mix-blend-multiply md:block">
+            </div>
+            <div aria-hidden="true"
+                class="absolute top-[270px] right-[70px] hidden size-[120px] rounded-full bg-jaune mix-blend-multiply md:block">
+            </div>
+
+            <div class="relative mx-auto flex max-w-[1200px] flex-col gap-7 px-4 pt-10 pb-10 sm:px-7 sm:pt-16 sm:pb-14">
+                <h1 class="display-title m-0 text-[min(calc((100vw-32px)/7),60px)] sm:text-[clamp(60px,9.5vw,136px)] leading-[0.86]">La Boîte<br>à Recettes</h1>
+                <p class="m-0 max-w-[560px] font-hand text-2xl leading-[1.7]">les recettes qu'on trouve, on les garde
+                    ici</p>
+                            </div>
+        </header>
+
+        <main class="mx-auto flex max-w-[1200px] flex-col gap-9 px-4 pt-11 pb-10 sm:px-7">
+            
+            <div class="flex max-w-[720px] flex-col gap-2.5">
+                <label for="recherche" class="label-mono text-[15px]">Chercher une recette</label>
+                <div class="relative">
+                    <span class="pointer-events-none absolute top-1/2 left-5 flex -translate-y-1/2">
+                        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+                            <circle cx="10.5" cy="10.5" r="6.5" />
+                            <path d="m16 16 5 5" />
+                        </svg>
+                    </span>
+                    <input id="recherche" type="search" data-search-input placeholder="crêpes, gâteau, pâtes…"
+                        autocomplete="off"
+                        class="box-border h-[68px] w-full border-2 border-ink bg-white pr-5 pl-15 text-[22px] text-ink">
+                </div>
+            </div>
+
+                            <div class="flex flex-col gap-2.5">
+                    <span id="themes-label" class="label-mono text-[15px]">Les thèmes</span>
+                    <div role="group" aria-labelledby="themes-label" class="flex flex-wrap gap-2.5">
+                                                    <button type="button" data-theme-filter="harry-potter" aria-pressed="false"
+                                class="theme-filter btn-line min-h-[50px] rotate-1 even:-rotate-1">
+                                Harry Potter
+                                <span class="theme-count font-mono text-[15px] font-bold"
+                                    data-theme-count>4</span>
+                            </button>
+                                            </div>
+                </div>
+            
+            <div class="flex flex-col">
+                <div role="group" aria-label="Catégories"
+                    class="flex flex-wrap items-end gap-2 sm:gap-1.5 sm:border-b-2 sm:border-ink sm:pl-2">
+                                            <button type="button" data-category-tab=""
+                            aria-pressed="true"
+                            class="tab inline-flex cursor-pointer items-center gap-2.5 border-2 border-ink font-extrabold transition-colors">
+                            Tout
+                            <span class="tab-count font-mono text-[15px] font-bold"
+                                data-tab-count>12</span>
+                        </button>
+                                            <button type="button" data-category-tab="petit-dej"
+                            aria-pressed="false"
+                            class="tab inline-flex cursor-pointer items-center gap-2.5 border-2 border-ink font-extrabold transition-colors">
+                            Petit-déj
+                            <span class="tab-count font-mono text-[15px] font-bold"
+                                data-tab-count>0</span>
+                        </button>
+                                            <button type="button" data-category-tab="plats"
+                            aria-pressed="false"
+                            class="tab inline-flex cursor-pointer items-center gap-2.5 border-2 border-ink font-extrabold transition-colors">
+                            Plats
+                            <span class="tab-count font-mono text-[15px] font-bold"
+                                data-tab-count>3</span>
+                        </button>
+                                            <button type="button" data-category-tab="desserts"
+                            aria-pressed="false"
+                            class="tab inline-flex cursor-pointer items-center gap-2.5 border-2 border-ink font-extrabold transition-colors">
+                            Desserts
+                            <span class="tab-count font-mono text-[15px] font-bold"
+                                data-tab-count>4</span>
+                        </button>
+                                            <button type="button" data-category-tab="gouters"
+                            aria-pressed="false"
+                            class="tab inline-flex cursor-pointer items-center gap-2.5 border-2 border-ink font-extrabold transition-colors">
+                            Goûters
+                            <span class="tab-count font-mono text-[15px] font-bold"
+                                data-tab-count>2</span>
+                        </button>
+                                            <button type="button" data-category-tab="bases"
+                            aria-pressed="false"
+                            class="tab inline-flex cursor-pointer items-center gap-2.5 border-2 border-ink font-extrabold transition-colors">
+                            Bases
+                            <span class="tab-count font-mono text-[15px] font-bold"
+                                data-tab-count>3</span>
+                        </button>
+                                    </div>
+
+                <section aria-labelledby="sommaire" class="flex flex-col">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 px-2 pt-7 pb-3.5">
+                        <h2 id="sommaire" class="m-0 font-display text-3xl font-extrabold font-stretch-115%">Sommaire
+                        </h2>
+                        <span class="font-mono text-[15px] font-bold tracking-[0.06em] uppercase" aria-live="polite"
+                            data-results-count>
+                            12 recettes
+                        </span>
+                    </div>
+
+                    <ol class="m-0 list-none border-t-2 border-ink p-0" data-results
+                        >
+                                                    <li class="flex items-center border-b-2 border-ink" data-recipe data-search="lasagnes au jambon serrano, epinards et ricotta"
+                                data-category="plats"
+                                data-themes="">
+                                <a href="./recettes/lasagnes-au-jambon-serrano-epinards-et-ricotta.html"
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
+                                    <span aria-hidden="true"
+                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:text-[30px]">01</span>
+
+                                    <span aria-hidden="true" class="relative size-28 shrink-0 overflow-hidden border-2 border-ink bg-white max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:size-20">
+            <img src="./storage/recipes/imports/J5ZsFAClTAbNvMl8uVqpZ3AhwfbW7SbF766YYOHA.webp" alt="" class="absolute inset-0 size-full object-cover">
+    </span>
+
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 max-sm:col-start-2">
+                                        <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                            <h3
+                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112% text-balance max-sm:text-[24px]">
+                                                Lasagnes au jambon Serrano, épinards et ricotta</h3>
+                                                                                                                                </span>
+                                    </span>
+
+                                    <span
+                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase max-sm:col-start-2 max-sm:min-w-0 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:pt-1 max-sm:text-[13px]">
+                                        <span
+                                            class="border-2 border-ink bg-white px-2.5 py-0.5">Plats</span>
+                                        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                                                            <span class="whitespace-nowrap">1 h 30</span>
+                                                <span aria-hidden="true" class="max-sm:hidden">·</span>
+                                                                                        <span class="inline-flex items-center gap-1.5">
+    <span aria-hidden="true" class="inline-flex gap-[3px]">
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+            </span>
+    Facile
+</span>
+                                        </span>
+                                    </span>
+
+                                    <svg class="transition-transform group-hover:translate-x-1.5 max-sm:hidden" aria-hidden="true"
+                                        width="34" height="34" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                                        <path d="M4 12h15M13 6l6 6-6 6" />
+                                    </svg>
+                                </a>
+
+                                                            </li>
+                                                    <li class="flex items-center border-b-2 border-ink" data-recipe data-search="pates a la sicilienne"
+                                data-category="plats"
+                                data-themes="">
+                                <a href="./recettes/pates-a-la-sicilienne.html"
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
+                                    <span aria-hidden="true"
+                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:text-[30px]">02</span>
+
+                                    <span aria-hidden="true" class="relative size-28 shrink-0 overflow-hidden border-2 border-ink bg-white max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:size-20">
+            <img src="./storage/recipes/s2otjg4aZceovfedtdDr2d0bQLKHnMxWM5vZ6Gmp.jpg" alt="" class="absolute inset-0 size-full object-cover">
+    </span>
+
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 max-sm:col-start-2">
+                                        <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                            <h3
+                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112% text-balance max-sm:text-[24px]">
+                                                Pâtes a la sicilienne</h3>
+                                                                                                                                </span>
+                                    </span>
+
+                                    <span
+                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase max-sm:col-start-2 max-sm:min-w-0 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:pt-1 max-sm:text-[13px]">
+                                        <span
+                                            class="border-2 border-ink bg-white px-2.5 py-0.5">Plats</span>
+                                        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                                                            <span class="whitespace-nowrap">30 min</span>
+                                                <span aria-hidden="true" class="max-sm:hidden">·</span>
+                                                                                        <span class="inline-flex items-center gap-1.5">
+    <span aria-hidden="true" class="inline-flex gap-[3px]">
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+            </span>
+    Facile
+</span>
+                                        </span>
+                                    </span>
+
+                                    <svg class="transition-transform group-hover:translate-x-1.5 max-sm:hidden" aria-hidden="true"
+                                        width="34" height="34" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                                        <path d="M4 12h15M13 6l6 6-6 6" />
+                                    </svg>
+                                </a>
+
+                                                            </li>
+                                                    <li class="flex items-center border-b-2 border-ink" data-recipe data-search="mousse au chocolat facile"
+                                data-category="desserts"
+                                data-themes="">
+                                <a href="./recettes/mousse-au-chocolat-facile-la-meilleure-recette.html"
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
+                                    <span aria-hidden="true"
+                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:text-[30px]">03</span>
+
+                                    <span aria-hidden="true" class="relative size-28 shrink-0 overflow-hidden border-2 border-ink bg-white max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:size-20">
+            <img src="./storage/recipes/imports/mWCXtUIHd6Xi3VYcAOLbKacdnpEEtpBcpW3muvkb.jpg" alt="" class="absolute inset-0 size-full object-cover">
+    </span>
+
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 max-sm:col-start-2">
+                                        <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                            <h3
+                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112% text-balance max-sm:text-[24px]">
+                                                Mousse au chocolat facile</h3>
+                                                                                                                                </span>
+                                    </span>
+
+                                    <span
+                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase max-sm:col-start-2 max-sm:min-w-0 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:pt-1 max-sm:text-[13px]">
+                                        <span
+                                            class="border-2 border-ink bg-white px-2.5 py-0.5">Desserts</span>
+                                        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                                                            <span class="whitespace-nowrap">15 min</span>
+                                                <span aria-hidden="true" class="max-sm:hidden">·</span>
+                                                                                        <span class="inline-flex items-center gap-1.5">
+    <span aria-hidden="true" class="inline-flex gap-[3px]">
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+            </span>
+    Facile
+</span>
+                                        </span>
+                                    </span>
+
+                                    <svg class="transition-transform group-hover:translate-x-1.5 max-sm:hidden" aria-hidden="true"
+                                        width="34" height="34" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                                        <path d="M4 12h15M13 6l6 6-6 6" />
+                                    </svg>
+                                </a>
+
+                                                            </li>
+                                                    <li class="flex items-center border-b-2 border-ink" data-recipe data-search="cookies aux pepites de chocolat et fleur de sel"
+                                data-category="gouters"
+                                data-themes="">
+                                <a href="./recettes/cookies-aux-pepites-de-chocolat-et-fleur-de-sel-2.html"
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
+                                    <span aria-hidden="true"
+                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:text-[30px]">04</span>
+
+                                    <span aria-hidden="true" class="relative size-28 shrink-0 overflow-hidden border-2 border-ink bg-white max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:size-20">
+            <img src="./storage/recipes/imports/JwWNRvP6ZBkiD7s51IQoUYXYh5tvHrH4Y7Cy9GQb.jpg" alt="" class="absolute inset-0 size-full object-cover">
+    </span>
+
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 max-sm:col-start-2">
+                                        <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                            <h3
+                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112% text-balance max-sm:text-[24px]">
+                                                Cookies aux pépites de chocolat et fleur de sel</h3>
+                                                                                                                                </span>
+                                    </span>
+
+                                    <span
+                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase max-sm:col-start-2 max-sm:min-w-0 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:pt-1 max-sm:text-[13px]">
+                                        <span
+                                            class="border-2 border-ink bg-white px-2.5 py-0.5">Goûters</span>
+                                        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                                                            <span class="whitespace-nowrap">45 min</span>
+                                                <span aria-hidden="true" class="max-sm:hidden">·</span>
+                                                                                        <span class="inline-flex items-center gap-1.5">
+    <span aria-hidden="true" class="inline-flex gap-[3px]">
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+            </span>
+    Facile
+</span>
+                                        </span>
+                                    </span>
+
+                                    <svg class="transition-transform group-hover:translate-x-1.5 max-sm:hidden" aria-hidden="true"
+                                        width="34" height="34" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                                        <path d="M4 12h15M13 6l6 6-6 6" />
+                                    </svg>
+                                </a>
+
+                                                            </li>
+                                                    <li class="flex items-center border-b-2 border-ink" data-recipe data-search="la meilleure recette de pate a crepes"
+                                data-category="desserts"
+                                data-themes="">
+                                <a href="./recettes/la-meilleure-recette-de-pate-a-crepes.html"
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
+                                    <span aria-hidden="true"
+                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:text-[30px]">05</span>
+
+                                    <span aria-hidden="true" class="relative size-28 shrink-0 overflow-hidden border-2 border-ink bg-white max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:size-20">
+            <img src="./storage/recipes/imports/fDG6egOd3N3aXHK5Gs0F3PUWgqeFyxJbWyXqJ4XA.jpg" alt="" class="absolute inset-0 size-full object-cover">
+    </span>
+
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 max-sm:col-start-2">
+                                        <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                            <h3
+                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112% text-balance max-sm:text-[24px]">
+                                                La meilleure recette de pâte à crêpes</h3>
+                                                                                                                                </span>
+                                    </span>
+
+                                    <span
+                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase max-sm:col-start-2 max-sm:min-w-0 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:pt-1 max-sm:text-[13px]">
+                                        <span
+                                            class="border-2 border-ink bg-white px-2.5 py-0.5">Desserts</span>
+                                        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                                                            <span class="whitespace-nowrap">40 min</span>
+                                                <span aria-hidden="true" class="max-sm:hidden">·</span>
+                                                                                        <span class="inline-flex items-center gap-1.5">
+    <span aria-hidden="true" class="inline-flex gap-[3px]">
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+            </span>
+    Facile
+</span>
+                                        </span>
+                                    </span>
+
+                                    <svg class="transition-transform group-hover:translate-x-1.5 max-sm:hidden" aria-hidden="true"
+                                        width="34" height="34" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                                        <path d="M4 12h15M13 6l6 6-6 6" />
+                                    </svg>
+                                </a>
+
+                                                            </li>
+                                                    <li class="flex items-center border-b-2 border-ink" data-recipe data-search="pate a pizza napolitaine"
+                                data-category="bases"
+                                data-themes="">
+                                <a href="./recettes/pate-a-pizza-napolitaine.html"
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
+                                    <span aria-hidden="true"
+                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:text-[30px]">06</span>
+
+                                    <span aria-hidden="true" class="relative size-28 shrink-0 overflow-hidden border-2 border-ink bg-white max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:size-20">
+            <span class="trame absolute size-[78px] rounded-full" style="--trame: var(--color-rose); --trame-size: 7px; left: -10px; top: 42px"></span>
+        <span class="absolute size-[58px] mix-blend-multiply" style="background: var(--color-riso); left: 52px; top: -4px; transform: rotate(18deg)"></span>
+        <span class="absolute inset-0 flex items-center justify-center text-ink">
+            <svg  width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7.5c0-1.5 1-2 1-3.5M12 7.5c0-1.5 1-2 1-3.5M16 7.5c0-1.5 1-2 1-3.5"/>
+    </svg>
+        </span>
+    </span>
+
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 max-sm:col-start-2">
+                                        <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                            <h3
+                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112% text-balance max-sm:text-[24px]">
+                                                Pâte à pizza napolitaine</h3>
+                                                                                                                                </span>
+                                    </span>
+
+                                    <span
+                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase max-sm:col-start-2 max-sm:min-w-0 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:pt-1 max-sm:text-[13px]">
+                                        <span
+                                            class="border-2 border-ink bg-white px-2.5 py-0.5">Bases</span>
+                                        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                                                            <span class="whitespace-nowrap">50 min</span>
+                                                <span aria-hidden="true" class="max-sm:hidden">·</span>
+                                                                                        <span class="inline-flex items-center gap-1.5">
+    <span aria-hidden="true" class="inline-flex gap-[3px]">
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+            </span>
+    Défi
+</span>
+                                        </span>
+                                    </span>
+
+                                    <svg class="transition-transform group-hover:translate-x-1.5 max-sm:hidden" aria-hidden="true"
+                                        width="34" height="34" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                                        <path d="M4 12h15M13 6l6 6-6 6" />
+                                    </svg>
+                                </a>
+
+                                                            </li>
+                                                    <li class="flex items-center border-b-2 border-ink" data-recipe data-search="crumble de tomates cornues au parmesan"
+                                data-category="plats"
+                                data-themes="">
+                                <a href="./recettes/crumble-de-tomates-cornues-au-parmesan.html"
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
+                                    <span aria-hidden="true"
+                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:text-[30px]">07</span>
+
+                                    <span aria-hidden="true" class="relative size-28 shrink-0 overflow-hidden border-2 border-ink bg-white max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:size-20">
+            <img src="./storage/recipes/dBRRVPSuoilmbvvyFgtOh1EoEDpAJtU303l8I9dg.jpg" alt="" class="absolute inset-0 size-full object-cover">
+    </span>
+
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 max-sm:col-start-2">
+                                        <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                            <h3
+                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112% text-balance max-sm:text-[24px]">
+                                                Crumble de tomates cornues au parmesan</h3>
+                                                                                                                                </span>
+                                    </span>
+
+                                    <span
+                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase max-sm:col-start-2 max-sm:min-w-0 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:pt-1 max-sm:text-[13px]">
+                                        <span
+                                            class="border-2 border-ink bg-white px-2.5 py-0.5">Plats</span>
+                                        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                                                            <span class="whitespace-nowrap">55 min</span>
+                                                <span aria-hidden="true" class="max-sm:hidden">·</span>
+                                                                                        <span class="inline-flex items-center gap-1.5">
+    <span aria-hidden="true" class="inline-flex gap-[3px]">
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+            </span>
+    Facile
+</span>
+                                        </span>
+                                    </span>
+
+                                    <svg class="transition-transform group-hover:translate-x-1.5 max-sm:hidden" aria-hidden="true"
+                                        width="34" height="34" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                                        <path d="M4 12h15M13 6l6 6-6 6" />
+                                    </svg>
+                                </a>
+
+                                                            </li>
+                                                    <li class="flex items-center border-b-2 border-ink" data-recipe data-search="petits biscuits de noel"
+                                data-category="gouters"
+                                data-themes="">
+                                <a href="./recettes/petits-biscuits-de-noel.html"
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
+                                    <span aria-hidden="true"
+                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:text-[30px]">08</span>
+
+                                    <span aria-hidden="true" class="relative size-28 shrink-0 overflow-hidden border-2 border-ink bg-white max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:size-20">
+            <img src="./storage/recipes/imports/pdseCgAVt2PzHymwMM6YoGRtl2hwJhxSkhmATjQZ.jpg" alt="" class="absolute inset-0 size-full object-cover">
+    </span>
+
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 max-sm:col-start-2">
+                                        <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                            <h3
+                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112% text-balance max-sm:text-[24px]">
+                                                Petits biscuits de Noël</h3>
+                                                                                                                                </span>
+                                    </span>
+
+                                    <span
+                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase max-sm:col-start-2 max-sm:min-w-0 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:pt-1 max-sm:text-[13px]">
+                                        <span
+                                            class="border-2 border-ink bg-white px-2.5 py-0.5">Goûters</span>
+                                        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                                                            <span class="whitespace-nowrap">25 min</span>
+                                                <span aria-hidden="true" class="max-sm:hidden">·</span>
+                                                                                        <span class="inline-flex items-center gap-1.5">
+    <span aria-hidden="true" class="inline-flex gap-[3px]">
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+            </span>
+    Facile
+</span>
+                                        </span>
+                                    </span>
+
+                                    <svg class="transition-transform group-hover:translate-x-1.5 max-sm:hidden" aria-hidden="true"
+                                        width="34" height="34" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                                        <path d="M4 12h15M13 6l6 6-6 6" />
+                                    </svg>
+                                </a>
+
+                                                            </li>
+                                                    <li class="flex items-center border-b-2 border-ink" data-recipe data-search="gateau carte du maraudeur"
+                                data-category="desserts"
+                                data-themes="harry-potter">
+                                <a href="./recettes/gateau-carte-du-maraudeur.html"
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
+                                    <span aria-hidden="true"
+                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:text-[30px]">09</span>
+
+                                    <span aria-hidden="true" class="relative size-28 shrink-0 overflow-hidden border-2 border-ink bg-white max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:size-20">
+            <span class="trame absolute size-[78px] rounded-full" style="--trame: var(--color-riso); --trame-size: 7px; left: -12px; top: 40px"></span>
+        <span class="absolute size-[58px] mix-blend-multiply" style="background: var(--color-jaune); left: 50px; top: -8px; transform: rotate(20deg)"></span>
+        <span class="absolute inset-0 flex items-center justify-center text-ink">
+            <svg  width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7.5c0-1.5 1-2 1-3.5M12 7.5c0-1.5 1-2 1-3.5M16 7.5c0-1.5 1-2 1-3.5"/>
+    </svg>
+        </span>
+    </span>
+
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 max-sm:col-start-2">
+                                        <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                            <h3
+                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112% text-balance max-sm:text-[24px]">
+                                                Gâteau carte du Maraudeur</h3>
+                                                                                                                                        <span class="sticker rotate-2 bg-jaune">Harry Potter</span>
+                                                                                    </span>
+                                    </span>
+
+                                    <span
+                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase max-sm:col-start-2 max-sm:min-w-0 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:pt-1 max-sm:text-[13px]">
+                                        <span
+                                            class="border-2 border-ink bg-white px-2.5 py-0.5">Desserts</span>
+                                        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                                                            <span class="whitespace-nowrap">1 h</span>
+                                                <span aria-hidden="true" class="max-sm:hidden">·</span>
+                                                                                        <span class="inline-flex items-center gap-1.5">
+    <span aria-hidden="true" class="inline-flex gap-[3px]">
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+            </span>
+    Moyen
+</span>
+                                        </span>
+                                    </span>
+
+                                    <svg class="transition-transform group-hover:translate-x-1.5 max-sm:hidden" aria-hidden="true"
+                                        width="34" height="34" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                                        <path d="M4 12h15M13 6l6 6-6 6" />
+                                    </svg>
+                                </a>
+
+                                                            </li>
+                                                    <li class="flex items-center border-b-2 border-ink" data-recipe data-search="pate a biscuits aux epices"
+                                data-category="bases"
+                                data-themes="harry-potter">
+                                <a href="./recettes/pate-a-biscuits-aux-epices.html"
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
+                                    <span aria-hidden="true"
+                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:text-[30px]">10</span>
+
+                                    <span aria-hidden="true" class="relative size-28 shrink-0 overflow-hidden border-2 border-ink bg-white max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:size-20">
+            <span class="trame absolute size-[78px] rounded-full" style="--trame: var(--color-rose); --trame-size: 7px; left: 44px; top: 38px"></span>
+        <span class="absolute size-[58px] mix-blend-multiply" style="background: var(--color-riso); left: -4px; top: -6px; transform: rotate(8deg)"></span>
+        <span class="absolute inset-0 flex items-center justify-center text-ink">
+            <svg  width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="10" cy="15" r="1"/><circle cx="15.5" cy="15" r="1"/>
+            </svg>
+        </span>
+    </span>
+
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 max-sm:col-start-2">
+                                        <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                            <h3
+                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112% text-balance max-sm:text-[24px]">
+                                                Pâte à biscuits aux épices</h3>
+                                                                                                                                        <span class="sticker rotate-2 bg-jaune">Harry Potter</span>
+                                                                                    </span>
+                                    </span>
+
+                                    <span
+                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase max-sm:col-start-2 max-sm:min-w-0 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:pt-1 max-sm:text-[13px]">
+                                        <span
+                                            class="border-2 border-ink bg-white px-2.5 py-0.5">Bases</span>
+                                        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                                                            <span class="whitespace-nowrap">30 min</span>
+                                                <span aria-hidden="true" class="max-sm:hidden">·</span>
+                                                                                        <span class="inline-flex items-center gap-1.5">
+    <span aria-hidden="true" class="inline-flex gap-[3px]">
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+            </span>
+    Facile
+</span>
+                                        </span>
+                                    </span>
+
+                                    <svg class="transition-transform group-hover:translate-x-1.5 max-sm:hidden" aria-hidden="true"
+                                        width="34" height="34" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                                        <path d="M4 12h15M13 6l6 6-6 6" />
+                                    </svg>
+                                </a>
+
+                                                            </li>
+                                                    <li class="flex items-center border-b-2 border-ink" data-recipe data-search="pate a biscuits"
+                                data-category="bases"
+                                data-themes="harry-potter">
+                                <a href="./recettes/pate-a-biscuits.html"
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
+                                    <span aria-hidden="true"
+                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:text-[30px]">11</span>
+
+                                    <span aria-hidden="true" class="relative size-28 shrink-0 overflow-hidden border-2 border-ink bg-white max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:size-20">
+            <img src="./storage/recipes/jFzL6V7u19MdTxkO62EIRTWq9r9bRCGJA3qDJBVo.jpg" alt="" class="absolute inset-0 size-full object-cover">
+    </span>
+
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 max-sm:col-start-2">
+                                        <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                            <h3
+                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112% text-balance max-sm:text-[24px]">
+                                                Pâte à biscuits</h3>
+                                                                                                                                        <span class="sticker rotate-2 bg-jaune">Harry Potter</span>
+                                                                                    </span>
+                                    </span>
+
+                                    <span
+                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase max-sm:col-start-2 max-sm:min-w-0 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:pt-1 max-sm:text-[13px]">
+                                        <span
+                                            class="border-2 border-ink bg-white px-2.5 py-0.5">Bases</span>
+                                        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                                                            <span class="whitespace-nowrap">30 min</span>
+                                                <span aria-hidden="true" class="max-sm:hidden">·</span>
+                                                                                        <span class="inline-flex items-center gap-1.5">
+    <span aria-hidden="true" class="inline-flex gap-[3px]">
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+            </span>
+    Facile
+</span>
+                                        </span>
+                                    </span>
+
+                                    <svg class="transition-transform group-hover:translate-x-1.5 max-sm:hidden" aria-hidden="true"
+                                        width="34" height="34" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                                        <path d="M4 12h15M13 6l6 6-6 6" />
+                                    </svg>
+                                </a>
+
+                                                            </li>
+                                                    <li class="flex items-center border-b-2 border-ink" data-recipe data-search="brownie au chocolat"
+                                data-category="desserts"
+                                data-themes="harry-potter">
+                                <a href="./recettes/brownie-au-chocolat.html"
+                                    class="group flex min-w-0 flex-1 flex-wrap items-center gap-x-7 gap-y-4 px-2 py-5 text-ink no-underline transition-colors hover:bg-jaune max-sm:grid max-sm:grid-cols-[80px_minmax(0,1fr)] max-sm:items-start max-sm:gap-x-4 max-sm:gap-y-1.5 max-sm:py-4">
+                                    <span aria-hidden="true"
+                                        class="w-[88px] font-display text-[46px] leading-none font-black font-stretch-120% text-riso max-sm:col-start-2 max-sm:row-start-1 max-sm:w-auto max-sm:text-[30px]">12</span>
+
+                                    <span aria-hidden="true" class="relative size-28 shrink-0 overflow-hidden border-2 border-ink bg-white max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:size-20">
+            <img src="./storage/recipes/1KhqPNmqyo7V23hjgTISsfDeGlSSFBhssd9ZuMby.jpg" alt="" class="absolute inset-0 size-full object-cover">
+    </span>
+
+                                    <span class="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5 max-sm:col-start-2">
+                                        <span class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+                                            <h3
+                                                class="m-0 font-display text-[32px] leading-[1.05] font-extrabold font-stretch-112% text-balance max-sm:text-[24px]">
+                                                Brownie au chocolat</h3>
+                                                                                                                                        <span class="sticker rotate-2 bg-jaune">Harry Potter</span>
+                                                                                    </span>
+                                    </span>
+
+                                    <span
+                                        class="flex min-w-[190px] flex-col items-start gap-2 font-mono text-[15px] font-bold tracking-[0.05em] uppercase max-sm:col-start-2 max-sm:min-w-0 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:pt-1 max-sm:text-[13px]">
+                                        <span
+                                            class="border-2 border-ink bg-white px-2.5 py-0.5">Desserts</span>
+                                        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                                                            <span class="whitespace-nowrap">1 h</span>
+                                                <span aria-hidden="true" class="max-sm:hidden">·</span>
+                                                                                        <span class="inline-flex items-center gap-1.5">
+    <span aria-hidden="true" class="inline-flex gap-[3px]">
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); background: var(--color-ink)"></span>
+                    <span class="box-border border-2" style="width: 11px; height: 11px; border-color: var(--color-ink); "></span>
+            </span>
+    Moyen
+</span>
+                                        </span>
+                                    </span>
+
+                                    <svg class="transition-transform group-hover:translate-x-1.5 max-sm:hidden" aria-hidden="true"
+                                        width="34" height="34" viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                                        <path d="M4 12h15M13 6l6 6-6 6" />
+                                    </svg>
+                                </a>
+
+                                                            </li>
+                                            </ol>
+
+                    <div class="flex flex-col items-start gap-4 border-2 border-dashed border-ink bg-white px-6 py-12"
+                        data-empty  hidden >
+                        <p class="m-0 font-display text-3xl leading-[1.1] font-extrabold font-stretch-112%">Pas encore
+                            de recette comme ça.</p>
+                                                    <p class="m-0 font-hand text-[19px] leading-[1.8]">essaie un autre mot !</p>
+                                            </div>
+                </section>
+            </div>
+        </main>
+
+        
+        
+        <footer class="border-t-2 border-ink">
+            <div
+                class="mx-auto flex max-w-[1200px] flex-wrap justify-between gap-x-8 gap-y-3 px-4 pt-6 pb-10 font-mono text-[15px] font-bold tracking-[0.04em] sm:px-7">
+                <span>Fait à la maison</span>
+                <span class="inline-flex items-center gap-2.5"><span aria-hidden="true"
+                        class="size-3.5 border-2 border-ink bg-rose"></span>Four, poêle, couteau : on appelle un
+                    adulte</span>
+            </div>
+        </footer>
+    </div>
+    </body>
+</html>
